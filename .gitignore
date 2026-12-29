@@ -3,6 +3,3 @@
 **/obj/
 __pycache__/
 .ruff_cache/
-dist/*.vpk
-dist/*.zip
-dist/*.png
