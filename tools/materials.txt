@@ -1,0 +1,105 @@
+# Nipper's material names and the CS:GO surfaces that match them.
+# An exact geometric match takes precedence over a fallback for rebuilt architecture.
+# The token ~ abbreviates nippertextures/blah/nmb_.
+# Source                                 Destination(s) in CS2 (file stems)
+~crazybaby                               blahhh_babysidepop
+~crazybaby1                              blahhh_babydoors
+~bluemetal                               blahhh_bluemetal2
+~bluetile                                blahhh_bluetile blahhh_bluetile2 hr_ancient_blend_groundpaver02-grounddirt04
+~brainsy                                 blahhh_brain_hi
+~cir                                     blahhh_circ1
+~coral                                   blahhh_coral1 inferno_wallpaper_01
+~donotduck                               blahhh_crazydontduck
+~goodbaby2                               blahhh_crazyface1
+~crazytank1                              blahhh_crazypic1
+~crazytank2                              blahhh_crazypic2
+~crazyrock                               blahhh_crazyrock
+~crazysand                               blahhh_crazysand hr_stone_ground04_sand_wet
+~dinersign                               blahhh_dinersign
+~ear                                     blahhh_ear
+~eye                                     blahhh_eye
+~colors                                  blahhh_glowceil01 blahhh_colors
+~redgoop                                 blahhh_goopy1
+~grass1                                  blahhh_goopy2 blahhh_goopy2a hr_ancient_ground_grass_02_wet portgravel001
+~crazywcshot                             blahhh_hammershot
+~hellrock                                blahhh_lava01
+~boschgarden                             blahhh_paint1
+~vermeer                                 blahhh_paint2
+~venus                                   blahhh_paint3
+~ccangels                                blahhh_paint5low
+~ashpaint                                blahhh_paint_ash
+~brainpic                                blahhh_paint_brainnew
+~chippic                                 blahhh_paint_circnew
+~mindpaint                               blahhh_paint_mindyhi
+decals/italy_painting1                   blahhh_paint_aandj blahhh_al_hooah
+~dinersign                               blahhh_paint_grafalbum
+~pickle                                  blahhh_pick_hi blahhh_pickle1
+~puddin                                  blahhh_pudding
+~pulse                                   blahhh_pulsewall
+~redgrid                                 blahhh_redgrid1 blahhh_redgrid1a
+~redgrid_t                               blahhh_redgrid2
+~labels                                  blahhh_sign1
+~idiots                                  blahhh_sign2
+~idiotszoo                               blahhh_sign3
+~sky                                     blahhh_sky
+~space                                   blahhh_skybox
+~blue                                    blahhh_solid_lblue
+~red                                     blahhh_solid_red
+~yellowdark                              blahhh_solid_yellow
+~ahh                                     blahhh_strobe_rbgy
+~tilefloor1                              blahhh_tilechecker1 blahhh_tilechecker2
+~uhh1                                    blahhh_uhhh_hi1 blahhh_uhh1
+~uhh2                                    blahhh_uhhh_hi2 blahhh_uhh2
+de_piranesi/woodfloor02                  blahhh_woodfloor1 italy_wood_floor_blend_1_01
+~yellowgrid                              blahhh_yellowgrid1
+~white                                   white_1
+~or_light                                generic_light_on officelight_emitter_001_white
+~trees1                                  hr_aztec_blend_wall3_grass1
+~door1                                   break_wooden_door_01
+~door2                                   door_simple_01_interior
+liquids/inferno_water                    anubis_water_coast water_train_chemical_spill
+plaster/offwllb                          baggage_plaster_wall_smooth_01
+metal/metaltruss009a                     metal_trim_painted_blend_01 metal_rebar_1
+de_cbble/woodbeam01                      bare_wood_trim_blend_1
+cs_italy/black                           black black_grid_8 primary_white
+building_template/building_template029j   building_stone_trim_1
+carpet/carpet03                          carpet03
+tile/subway_tilewall_01c                 ceramic_subway_tile_1
+concrete/concretefloor016a               cobblestone_grass_blend_1
+de_nuke/nuke_metalfloor_01               concrete_floor_1
+concrete/concretefloor008a               concrete_trim_rough_01 hr_concrete_floor_05_dirty italy_wood_ceiling_1 hr_stone_wall01_wall02 hr_aztec_blend_wall_stone_04_grey-white
+concrete/concretewall059e                concrete_trim_weathered_dirt_blend_01 italy_trimkit_concrete_01 bk01_trim_concrete01a
+de_chateau/woodm                         dev_measuregeneric01 dev_measuregeneric01b painted_wood_trim_1 wood_pallet_d wood_trim_plywood_02 wood_trim_dirty_02 wood_trim_weathered_dirt_blend_01
+nature/milground012                      dirt_ground_1_blend_1
+concrete/concrete_floor_02               inferno_stone_floorhex_soil01_blend
+de_aztec/hpe_aztec_stone01               hpe_italy_stone_wall_02
+~houses1                                 hpe_plaster_blue_wall hpe_plaster_tan_wall inferno_plaster_house_01_orange inferno_plaster_07_white_dirty_01_blend inferno_plaster_07b inferno_plaster_facade_01b inferno_plaster_07_red marketwall01a inferno_stone_trim_01_base inferno_background_buildings_01 inferno_background_buildings_01_blend
+de_aztec/hpe_aztec_stone03_base_cheap    hr_ancient_blend_groundpaver01-groundgrass01-wet hr_ancient_blend_wall_stone_01_white-moss-b
+stone/vostok_wall05                      hr_ancient_blend_wall_stone_01_grey-moss-wet-b hr_ancient_wall_stone_01_moss_wet hr_aztec_wall_stone_05_grey hr_stone_wall01_plaster vertigo_concretewallb
+~bluestone                               hr_ancient_wall_stone_01_white_wet
+stone/stone_floor_01                     hr_ancient_wall_stone_03_moss_base inferno_stone_floor_01 stone_stairs_1
+nature/blendmilrock001_2                 hr_aztec_blend_groundgrass01-groundrock04
+nature/blendmilground008_2_plants         hr_aztec_blend_groundgrass01-groundrock01
+stone/infwllf                            hr_aztec_blend_wall_stone_04_white-plaster inferno_stone_wall_05 inferno_stone_wall_08 hr_ancient_wall_plaster_01_gold hr_aztec_wall_plaster_04_color italy_stone_cladding_blend_01
+metal/freezerwall01                      hr_dust_blend_rollupdoor_metal_03
+plaster/wall_red04                       hr_italy_wallpaper_01_clean inferno_plaster_07_blue inferno_plaster_07_red_blend
+cs_havana/metalfence007a                 hr_metal_grating_001
+wood/infwoodfloor007a                    hr_stone_floor03b_sand inferno_tile_floor_04c
+stone/stonetrim001a                      inferno_trim_wood02clean_paint_blend stonetrim002a italy_trim_decal_1
+cs_italy/ironmetal01                     ironmetal01 italy_railingkit_metal_02 metal_trim_clean_1 metal_basic_1 metal_trim_weathered_rust_blend_01 bare_metal_trim_blend_2 steel_ground_plate_1 reflectivity_30 rope_braid_1
+wood/milbeams003                         milbeams003
+concrete/concretefloor001a               milflr002
+wood/infceilinga                         office_ceiling_tiles_1 roofkit01_wood_ceiling_01
+metal/metalpipe010a                      painted_metal_trim_blend_1
+de_piranesi/marblefloor06                tides_redcarpet
+de_piranesi/pi_wood3                     wood_trim_clean_02 hr_aztec_plywood_plain
+wood/milbeams002                         bare_wood_trim_blend_2
+cs_italy/cr_miscwood2b                   inferno_trim_wood01_painted_blend_01
+de_aztec/trim64b                         italy_windowkit_concrete_01 italy_archway_128_1_a_01
+de_dust/door011                         door04
+concrete/cinderwall02_dirty              plaster_damaged_concrete_1
+wood/offdesktop                          hrts2_wood_plywood_01
+de_train/train_metalceiling_02           hr_dust_blend_rollupdoor_metal_03_blue train_metalceiling_02
+glass/glasswindow001b                    inferno_glass_01_b
+decals/prodventa                         prodventa
+
