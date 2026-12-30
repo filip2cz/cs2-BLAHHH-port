@@ -31,6 +31,7 @@ if (args[0] == "extract")
 var compiled = Environment.GetEnvironmentVariable("TEXTURE_OUTPUT")!;
 var changes = JsonSerializer.Deserialize<Change[]>(File.ReadAllText($"{build}/changes.json"))!;
 var patch = new Reskin(changes, Path.Combine(compiled, "models/blahhh_go/refs.vmdl_c"));
+var doors = new DoorSounds();
 using var output = new Package();
 using var skybox = new Package();
 var unchanged = new Dictionary<string, uint>();
@@ -48,7 +49,7 @@ foreach (var map in maps)
             bytes = Path.GetExtension(path) switch
             {
                 ".vmdl_c" => patch.ModelBytes(path, data),
-                ".vents_c" => patch.SkyBytes(data),
+                ".vents_c" => patch.EntityBytes(data, map == stem ? doors : null),
                 ".vwnod_c" when map == stem => patch.NodeBytes(data),
                 _ => data
             };
@@ -66,8 +67,9 @@ foreach (var e in Entries(outer))
     string path = e.GetFullPath();
     if (path.StartsWith("materials/") || path.EndsWith(".vpk") || path == "addoninfo.txt") continue;
     outer.ReadEntry(e, out var data);
+    if (path == DoorSounds.Library) data = doors.PatchEvents(data);
+    else unchanged.Add(path, e.CRC32);
     output.AddFile(path, data, false);
-    unchanged.Add(path, e.CRC32);
 }
 var dependencies = new SortedSet<string>();
 foreach (string name in patch.Materials.Order())
@@ -91,6 +93,7 @@ using (var test = Open($"{build}/candidate.vpk"))
 {
     test.Verify();
     testSky.Verify();
+    DoorSounds.Check(test);
     foreach (var (name, crc) in unchanged)
         if ((test.FindEntry(name) ?? testSky.FindEntry(name))?.CRC32 != crc) throw new InvalidDataException("Unexpected change to " + name);
     foreach (var name in dependencies)

@@ -7,6 +7,7 @@ static class Validate
 {
     internal static void PackageData(Package pak, Package sky, bool dump)
     {
+        DoorSounds.Check(pak);
         const string prefix = "materials/blahhh_go/";
         var materials = new HashSet<string>();
         var needed = new HashSet<string>();

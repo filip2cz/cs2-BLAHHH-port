@@ -28,7 +28,7 @@ sealed class Reskin
 
     // Repack only edited blocks. Keep the original bytes for collision data,
     // model skeletons, index buffers, and all other compiled data.
-    static byte[] Replace(Resource resource, byte[] input, Dictionary<Block, byte[]> edits)
+    internal static byte[] Replace(Resource resource, byte[] input, Dictionary<Block, byte[]> edits)
     {
         using var file = new MemoryStream();
         using var writer = new BinaryWriter(file);
@@ -53,7 +53,7 @@ sealed class Reskin
         return file.ToArray();
     }
 
-    static byte[] Encode(Block b)
+    internal static byte[] Encode(Block b)
     {
         using var bytes = new MemoryStream();
         b.Serialize(bytes);
@@ -275,11 +275,12 @@ sealed class Reskin
         return result;
     }
 
-    public byte[] SkyBytes(byte[] source)
+    public byte[] EntityBytes(byte[] source, DoorSounds? doors)
     {
         using var r = new Resource();
         r.Read(new MemoryStream(source));
         var ents = (EntityLump)r.DataBlock!;
+        doors?.PatchEntities(ents);
         var sky = "materials/blahhh_go/skybox/skybox_blahhh_go.vmat";
         var changes = 0;
         foreach (var kv in ents.Data["m_entityKeyValues"].Elements)
