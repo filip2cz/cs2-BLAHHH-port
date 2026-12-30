@@ -69,12 +69,36 @@ def same_surface(d, normals, area, results, exact, old):
             results[i] = results[i - 1]
 
 
+def ct_spawn_faces(geom, xyz, normals):
+    """Match the relocated CT corridor, excluding the black chutes to the diner."""
+    # The floor moved from z=0 to 128 and the center from y=-3744 to -2512.
+    # Only the texture lookup uses the original coordinates.
+    source = xyz - [0, 1232, 128]
+    faces = np.flatnonzero(
+        (geom.centers[:, 1] < -3000)
+        & np.isin(geom.names, ["~white", "cs_italy/ironmetal01"])
+    )
+    centers = source.mean(1)[:, None, :]
+    # The corridor is axis aligned. Its two side passages are shorter in
+    # CS2, so use the closest parallel face even at their recessed ends.
+    nearest = np.clip(centers, geom.min[faces], geom.max[faces])
+    distance = np.linalg.norm(centers - nearest, axis=2)
+    distance[normals @ geom.normals[faces].T > -0.999] = np.inf
+    return source, faces[distance.argmin(1)], distance.min(1)
+
+
 def assignments(geom, d, default, ids, dist, area):
     xyz = d["xyz"]
     stem = d["name"].split("/")[-1]
     normal = unit(np.cross(xyz[:, 1] - xyz[:, 0], xyz[:, 2] - xyz[:, 0]))
-    aligned = dot(normal, geom.normals[ids]) < -0.999
-    exact = (dist < 1.05) & aligned
+    if stem == "primary_white":
+        xyz, ids, dist = ct_spawn_faces(geom, xyz, normal)
+        exact = dist <= 64
+        if not exact[area > 0.001].all():
+            raise ValueError("Unmatched CT spawn surface")
+    else:
+        aligned = dot(normal, geom.normals[ids]) < -0.999
+        exact = (dist < 1.05) & aligned
     center = xyz.mean((0, 1))
     # The laser emitters were moved out to the ends of the longer beams.
     if (
@@ -98,7 +122,6 @@ def assignments(geom, d, default, ids, dist, area):
     # plane as a different original face. Prefer their explicit names.
     named = custom or stem in {
         "white_1",
-        "primary_white",
         "black_grid_8",
         "black",
         "door_simple_01_interior",

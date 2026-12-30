@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLAHHH · Místnosti v CS:GO a CS2</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,light-dark(#14232e,#eef2f6));--sub:var(--muted-foreground,light-dark(#536371,#b4c0ce));--line:var(--border,light-dark(#dce2e7,#39414d));--panel:var(--card,light-dark(#f5f7f9,#1c222b));--brand:var(--chart-2,light-dark(#087963,#52d9b0));--act:color-mix(in srgb,var(--brand) 11%,transparent);--other:var(--chart-1,light-dark(#9e6419,#f2b970));--r:var(--radius,12px);--mono:var(--font-mono,Consolas,monospace)}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1060px;font:14px/1.45 var(--font-sans,system-ui,"Segoe UI",sans-serif);color:var(--ink)}
+button,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);border-radius:8px;cursor:pointer;background:transparent;padding:7px 10px;font-size:13px;font-weight:550}
+button:hover,.row:hover{background-color:var(--act)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+button[aria-pressed=true]{color:var(--brand);background:var(--act);border-color:color-mix(in srgb,var(--brand) 62%,transparent)}
+button:disabled{opacity:.55;cursor:default}
+small,.small{font-size:12px;color:var(--sub)}
+.summary,.bar,.titleline,.controls,footer,.tabtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.summary{margin:2px 0 14px;justify-content:space-between}
+.summary strong{font-size:18px;letter-spacing:-.4px}
+.scores{display:flex;gap:14px}
+.score{width:102px;line-height:1.55;font-size:12px}
+.score b{font-size:12px;float:right;font-variant-numeric:tabular-nums}
+.track{clear:both;height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:3px}
+.track>i{display:block;height:4px;transition:width .2s;background:var(--brand);border-radius:4px}
+#trackgo{background:var(--other)}
+#groups{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#groups button{min-width:0;padding:7px 6px;line-height:1.25}
+#groups button b{font-family:var(--mono);font-size:11px;margin-right:5px;color:var(--sub)}
+#groups button.done b{color:var(--brand)}
+.controls{margin:11px 0 16px}
+#search{flex:1;min-width:120px;background:transparent;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+#contents{display:grid;grid-template-columns:minmax(244px,40fr) minmax(345px,60fr);gap:16px;align-items:start}
+#contents.all{display:block}
+#contents.all aside,#contents.all #nextrow{display:none}
+aside{background:var(--panel);padding:16px;border:1px solid var(--line);border-radius:var(--r)}
+.tabtop{justify-content:space-between;gap:4px;margin-bottom:8px}
+.tabtop button{padding:4px 8px;font-size:12px}
+.tabtop small{font-weight:550}
+h2,h3,p{margin:0}
+h2{font-size:18px;letter-spacing:-.25px;line-height:1.26;font-weight:680}
+h3{font-size:15px;margin-top:9px}
+p{margin-top:5px;font-size:13px;color:var(--sub);line-height:1.45}
+#map{display:block;width:100%;height:234px}
+#map svg{width:100%;height:100%;display:block}
+#map [role=button]{cursor:pointer}
+#map [role=button]:hover circle,#map [role=button]:focus-visible circle{stroke:var(--brand);stroke-width:3}
+#coord{font-family:var(--mono);font-size:12px;line-height:1.55;margin-top:6px;color:var(--sub)}
+#notes{margin-top:10px}
+textarea{width:100%;line-height:1.4;padding:8px 10px;font-size:13px;resize:vertical;min-height:53px;border:1px solid var(--line);border-radius:8px;background:transparent}
+label[for=note]{display:block;font-weight:570;margin:4px 0 5px;font-size:12px}
+#hint{font-size:12px}
+.head,.row{display:grid;grid-template-columns:minmax(0,1fr) 49px 43px;align-items:center}
+.head{margin:10px 0 0;padding:0 0 6px 6px;font-size:11px;letter-spacing:.35px;color:var(--sub);font-weight:680;text-transform:uppercase}
+.head span:not(:first-child){text-align:center}
+.row{border-top:1px solid var(--line);border-radius:0;min-height:48px;position:relative}
+.row.sel{background-color:var(--act);box-shadow:inset 3px 0 0 var(--brand)}
+.row.complete .nm{color:var(--sub)}
+.row .name{display:grid;grid-template-columns:28px auto;text-align:left;align-items:center;padding:9px 5px 9px 7px;border:0;line-height:1.3;font-weight:630;min-width:0}
+.row .name:hover{background:none}
+.name .no{font:11.5px var(--mono);font-weight:bold;letter-spacing:.25px;color:var(--sub)}
+.row.sel .no,.complete .no{color:var(--brand)}
+.nm{overflow-wrap:anywhere}
+.nm small{display:block;font-weight:440;margin-top:1px;line-height:1.3}
+.nm i{font-size:10px;font-style:normal;color:var(--other);margin-left:4px;white-space:nowrap;display:inline-block}
+.nm i.memo{color:var(--brand)}
+.check{display:grid;place-items:center;min-height:44px;align-self:stretch}
+label.check{cursor:pointer}
+span.check{color:var(--sub)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);margin:0;cursor:pointer}
+input[data-v=go]{accent-color:var(--other)}
+#nextrow{justify-content:space-between;display:flex;margin-top:12px}
+footer{border-top:1px solid var(--line);margin-top:16px;padding:12px 0;justify-content:space-between}
+footer small{flex:1;min-width:175px}
+.caption{margin:0 0 6px;font-size:12px;color:var(--sub)}
+.all .name{cursor:pointer}
+.all .row .name{font-size:14px}
+.all .nm small{line-height:1.45}
+.all .row.sel{background:none;box-shadow:none}
+.all h2:not(:first-child){margin-top:24px;padding-top:12px;border-top:2px solid var(--line)}
+#status{font-size:12px;color:var(--sub)}
+#print{display:none}
+@media(min-width:900px){.row .name{font-size:14px}.row .nm small{display:block}#map{height:305px}#groups button{padding:10px 6px}#contents{gap:24px}.row{min-height:54px}.summary{margin-top:12px}}
+@media(max-width:665px){#contents{display:flex;flex-direction:column;gap:14px}#contents>*{width:100%}#groups{grid-template-columns:repeat(2,1fr)}aside{display:grid;grid-template-columns:43% 1fr;gap:0 12px;padding:12px}.tabtop{grid-column:1/-1}#map{height:164px}.tabtop small{font-size:11px}#notes{grid-column:1/-1}#detail h3{margin-top:2px}.summary strong{font-size:17px}.summary{gap:8px}.score{width:88px}#detail{min-width:0}#detail h3{overflow-wrap:anywhere}.controls{gap:6px}.controls button{padding:7px 8px}#coord{font-size:11px}#search{min-width:115px}#hint{font-size:12px}#notes textarea{min-height:40px}.row .name{font-size:14px}}
+@media(max-width:500px){#search{flex-basis:100%}.controls button{flex:1}aside{display:block}#map{height:194px}#detail h3{margin-top:7px}#notes{margin-top:6px}}
+@media(max-width:390px){#groups button{font-size:12px}#detail h3{font-size:14px}.head,.row{grid-template-columns:minmax(0,1fr) 45px 39px}}
+@media print{body{font-size:10pt;color:black}body>*:not(#print){display:none!important}#print{display:block}#print h2{margin-top:12pt}#print p{color:#333;font-size:9pt}#print section{break-inside:avoid;border-bottom:1px solid #bbb;padding:4pt 0}#print b{font-family:monospace;font-size:9pt;float:right}}
+</style>
+</head>
+<body>
+<div class="summary">
+<div><strong>BLAHHH</strong> &nbsp; <small>57 zastávek · 8 okruhů</small></div>
+<div class="scores">
+<div class="score">CS:GO <b id="numgo"></b><div class="track"><i id="trackgo"></i></div></div>
+<div class="score">CS2 <b id="numcs2"></b><div class="track"><i id="trackcs2"></i></div></div>
+</div></div>
+<nav id="groups" aria-label="Části mapy"></nav>
+<div class="controls">
+<input id="search" type="search" placeholder="Místo nebo poznámka" aria-label="Hledat">
+<button id="all">Celý seznam</button>
+<button id="todo">Zbývá</button>
+</div>
+<main id="contents">
+<aside>
+<div class="tabtop"><div><button id="go">CS:GO</button> <button id="cs2">CS2</button></div><small>Půdorys · sever ↑</small></div>
+<div id="map"></div>
+<div id="detail"><h3 id="focusName"></h3><p id="hint"></p><div id="coord"></div></div>
+<div id="notes"><label for="note">Poznámka k rozdílu</label><textarea rows="2" id="note" placeholder="Co se změnilo?"></textarea></div>
+</aside>
+<div><div id="list"></div><div id="nextrow"><button id="prev">← Zpět</button><button id="next">Další okruh →</button></div></div>
+</main>
+<footer><small id="status"></small><button id="save">Stáhnout zápis</button><button id="paper">Tisk</button></footer>
+<div class="caption">Názvy vycházejí ze 40 zón CS2. Čísla rozlišují i jednotlivé úseky a odbočky. Pomlčka značí místo pouze v druhé verzi. Souřadnice XYZ jsou orientační body, vrstvy se v půdorysu překrývají.</div>
+<div id="print"></div>
+<script>
+const groups=[
+ [
+  "CT a nebe",
+  "Od startu CT k modré místnosti",
+  "Začni v dlouhé chodbě se dvěma řadami dveří. V CS:GO vedou k jídelně dva teleporty. V CS2 je start blíž k jídelně."
+ ],
+ [
+  "Vězení a A",
+  "Krátká korálová chodba, vězení a A",
+  "Z Blue Room se vydej na západ k vězení. Odtud vede jedna odbočka ke stromu a druhá přes A do galerie."
+ ],
+ [
+  "Tree-Man a B",
+  "Galerie, Tree-Man a cesta na B",
+  "U galerie sleduj obrazy a výškové rozdíly. Čtyři samostatné zóny nesou v CS2 stejné jméno Gallery Connector. Na straně Tree-Mana vede v CS:GO zpět do galerie teleport přes obraz."
+ ],
+ [
+  "Schody a Arch",
+  "Schodiště, Yellow a Arch",
+  "U dvojitých dveří z B projdi schodiště zdola nahoru. U Yellow a Arch mají dva výškově oddělené úseky stejný název."
+ ],
+ [
+  "Střed a T",
+  "Tank, světelné paprsky a start T",
+  "Vrať se k tanku pod nebeským tunelem. Odtud zvlášť projdi svítící trubici a cestu s paprsky k zelené chodbě."
+ ],
+ [
+  "Garden a oko",
+  "Od zahrady kolem kulaté místnosti",
+  "Od T jdi do zahrady a vyzkoušej obě postranní odbočky. Za zahradou se cesta rozděluje kolem Round Room a zase se potkává u The Eye."
+ ],
+ [
+  "Podzemí",
+  "Spodní trasy a pasti",
+  "Hell Hall leží pod Red Grid a Glow Tube. Long Hell je samostatný dlouhý úsek dál na sever. Indy Hall je ještě níž pod oblastí světelných paprsků."
+ ],
+ [
+  "Jen CS:GO",
+  "Tajné části původní mapy",
+  "Tyto body jsou v datech CS:GO. V portu jsem pro ně nenašel odpovídající prostory nebo teleporty. Jsou to odbočky a tajné části, které nemusejí být při běžné hře přístupné."
+ ]
+];
+const stops=[
+ {
+  "num": 1,
+  "group": 0,
+  "place": 1,
+  "name": "CT Spawn",
+  "part": "",
+  "hint": "V CS:GO jsou stěny, strop a podlaha bílé. Porovnej je s portem a zkontroluj i kovové stěny na koncích a tmavé průchody k jídelně.",
+  "cs2": [
+   80,
+   -2512,
+   144
+  ],
+  "go": [
+   80,
+   -3744,
+   16
+  ]
+ },
+ {
+  "num": 2,
+  "group": 0,
+  "place": 2,
+  "name": "Space Diner",
+  "part": "parkoviště",
+  "hint": "Žlutá síť, hvězdná obloha a dvě auta. Obejdi i zadní stranu jídelny.",
+  "cs2": [
+   80,
+   -1810,
+   -70
+  ],
+  "go": [
+   80,
+   -1810,
+   -70
+  ]
+ },
+ {
+  "num": 3,
+  "group": 0,
+  "place": 2,
+  "name": "Space Diner",
+  "part": "uvnitř",
+  "hint": "Prohlédni pult, sezení a nápis. Malé tlačítko poblíž X 202, Y −1114 otevírá cestu ke stromu u vězení.",
+  "cs2": [
+   96,
+   -1140,
+   -65
+  ],
+  "go": [
+   96,
+   -1140,
+   -65
+  ]
+ },
+ {
+  "num": 4,
+  "group": 0,
+  "place": 3,
+  "name": "Blue Room",
+  "part": "",
+  "hint": "Modrý kovový prostor mezi jídelnou, Coral Short a Red Grid. Podívej se i nad sebe a pod střed podlahy.",
+  "cs2": [
+   -16,
+   -795,
+   -80
+  ],
+  "go": [
+   -16,
+   -795,
+   -80
+  ]
+ },
+ {
+  "num": 5,
+  "group": 0,
+  "place": 9,
+  "name": "Sky Tunnel",
+  "part": "",
+  "hint": "Vysoko nad místností s tankem. Z obou konců zkontroluj povrch s mraky a otvor uprostřed.",
+  "cs2": [
+   144,
+   544,
+   400
+  ],
+  "go": [
+   144,
+   544,
+   400
+  ]
+ },
+ {
+  "num": 6,
+  "group": 0,
+  "place": 34,
+  "name": "LADDER TOP DUDE",
+  "part": "",
+  "hint": "Horní konec žebříku u schodiště na straně B. Na radaru skoro splývá s koncem Sky Tunnel.",
+  "cs2": [
+   176,
+   1344,
+   376
+  ],
+  "go": [
+   176,
+   1344,
+   376
+  ]
+ },
+ {
+  "num": 7,
+  "group": 1,
+  "place": 14,
+  "name": "Coral Short",
+  "part": "",
+  "hint": "Krátká zahnutá spojka z modré místnosti směrem k vězení. Projdi oba konce.",
+  "cs2": [
+   -620,
+   -904,
+   -80
+  ],
+  "go": [
+   -620,
+   -904,
+   -80
+  ]
+ },
+ {
+  "num": 8,
+  "group": 1,
+  "place": 15,
+  "name": "Just Visiting",
+  "part": "",
+  "hint": "Strana návštěvníků. U okna jsou tři tlačítka se štítky Taunt, Squash a Burn. Zkontroluj sklo a dlažbu.",
+  "cs2": [
+   -880,
+   -384,
+   -124
+  ],
+  "go": [
+   -880,
+   -384,
+   -124
+  ]
+ },
+ {
+  "num": 9,
+  "group": 1,
+  "place": 16,
+  "name": "In Jail",
+  "part": "",
+  "hint": "Samotná cela za sklem. Dostaneš se do ní teleportem na konci Yellow. Zkontroluj ceduli, lis a oheň.",
+  "cs2": [
+   -694,
+   -383,
+   -120
+  ],
+  "go": [
+   -694,
+   -383,
+   -120
+  ]
+ },
+ {
+  "num": 10,
+  "group": 1,
+  "place": 0,
+  "name": "The Tree",
+  "part": "",
+  "hint": "Malá místnost s jediným stromem. Po stisknutí tlačítka ve Space Diner hledej úzký průchod u návštěvní strany vězení.",
+  "cs2": [
+   -1488,
+   -338,
+   -110
+  ],
+  "go": [
+   -1488,
+   -338,
+   -110
+  ]
+ },
+ {
+  "num": 11,
+  "group": 1,
+  "place": 17,
+  "name": "Bombsite A",
+  "part": "",
+  "hint": "Místo pro položení bomby s motivem čipu. Prohlédni střed, rámy a vstup do galerie.",
+  "cs2": [
+   -848,
+   0,
+   -100
+  ],
+  "go": [
+   -848,
+   0,
+   -100
+  ]
+ },
+ {
+  "num": 12,
+  "group": 1,
+  "place": 18,
+  "name": "Gallery",
+  "part": "",
+  "hint": "Obejdi střed i všechny stěny. Porovnej velikost obrazů, jejich rámy a průchody skrz obrazy.",
+  "cs2": [
+   -710,
+   610,
+   -120
+  ],
+  "go": [
+   -710,
+   610,
+   -120
+  ]
+ },
+ {
+  "num": 13,
+  "group": 2,
+  "place": 22,
+  "name": "Gallery Connector",
+  "part": "z galerie",
+  "hint": "Západní spojka za obrazy k velkému prostoru Tree-Man. U jejího začátku je také návrat na stranu CT.",
+  "cs2": [
+   -1207,
+   768,
+   -105
+  ],
+  "go": [
+   -1207,
+   768,
+   -105
+  ]
+ },
+ {
+  "num": 14,
+  "group": 2,
+  "place": 21,
+  "name": "Tree-Man",
+  "part": "",
+  "hint": "Velký prostor s vodou, domy, uchem a pohyblivým kloboukem. Obhlédni ho i shora a z hladiny.",
+  "cs2": [
+   -2240,
+   768,
+   -140
+  ],
+  "go": [
+   -2240,
+   768,
+   -140
+  ]
+ },
+ {
+  "num": 15,
+  "group": 2,
+  "place": null,
+  "name": "Tři výstupy teleportů",
+  "part": "u Tree-Mana",
+  "hint": "Na západním okraji jsou tři souběžné výstupy. Dva vedou z CT, prostřední využívají konce Long Hell a Indy Hall.",
+  "cs2": [
+   -3640,
+   768,
+   64
+  ],
+  "go": [
+   -3640,
+   768,
+   64
+  ]
+ },
+ {
+  "num": 16,
+  "group": 2,
+  "place": 23,
+  "name": "Gallery Connector",
+  "part": "spodní vstup",
+  "hint": "Krátký nástup u severovýchodního okraje Tree-Mana. Navazuje na stoupající boční trasu.",
+  "cs2": [
+   -1304,
+   1076,
+   -176
+  ],
+  "go": null
+ },
+ {
+  "num": 17,
+  "group": 2,
+  "place": 24,
+  "name": "Gallery Connector",
+  "part": "stoupání",
+  "hint": "Delší zalomený úsek. Hledej sochu na trůnu a zkontroluj stěny a podlahu.",
+  "cs2": [
+   -1068,
+   1132,
+   -96
+  ],
+  "go": null
+ },
+ {
+  "num": 18,
+  "group": 2,
+  "place": 25,
+  "name": "Gallery Connector",
+  "part": "horní návrat",
+  "hint": "Úzký horní úsek vedoucí zpět nad galerii. V CS:GO vede z Tree-Mana místo této trasy teleport.",
+  "cs2": [
+   -924,
+   956,
+   64
+  ],
+  "go": null
+ },
+ {
+  "num": 19,
+  "group": 2,
+  "place": 26,
+  "name": "Brainsite B",
+  "part": "",
+  "hint": "Úzký průchod s obrazem mozku mezi galerií a B. Má odlišný název od samotného místa pro bombu.",
+  "cs2": [
+   -744,
+   1072,
+   -90
+  ],
+  "go": [
+   -744,
+   1072,
+   -90
+  ]
+ },
+ {
+  "num": 20,
+  "group": 2,
+  "place": 19,
+  "name": "Bombsite B",
+  "part": "",
+  "hint": "Vlastní červené místo pro bombu. Zkontroluj povrchy s motivem mozku a dvojité dveře ke schodům.",
+  "cs2": [
+   -768,
+   1472,
+   -180
+  ],
+  "go": [
+   -768,
+   1472,
+   -180
+  ]
+ },
+ {
+  "num": 21,
+  "group": 3,
+  "place": 20,
+  "name": "Stairs?",
+  "part": "",
+  "hint": "Schodiště se šachovnicí, otáčivým objektem a dveřmi s obličejem. Nahoře najdeš cestu k žebříku.",
+  "cs2": [
+   -24,
+   1472,
+   28
+  ],
+  "go": [
+   -24,
+   1472,
+   28
+  ]
+ },
+ {
+  "num": 22,
+  "group": 3,
+  "place": 32,
+  "name": "Yellow",
+  "part": "hlavní chodba",
+  "hint": "Žlutá chodba se zatáčkou a obrazy. Na vzdáleném konci u cedule najdeš teleport do cely.",
+  "cs2": [
+   528,
+   1568,
+   -124
+  ],
+  "go": [
+   528,
+   1568,
+   -124
+  ]
+ },
+ {
+  "num": 23,
+  "group": 3,
+  "place": 33,
+  "name": "Yellow",
+  "part": "spodní odbočka",
+  "hint": "Prohlédni i část pod hlavní chodbou, včetně obrázku s tankem a sestupu k dolní úrovni.",
+  "cs2": [
+   416,
+   1112,
+   -248
+  ],
+  "go": [
+   416,
+   1112,
+   -248
+  ]
+ },
+ {
+  "num": 24,
+  "group": 3,
+  "place": 36,
+  "name": "New Hall",
+  "part": "",
+  "hint": "Nová horní spojka od schodů směrem k Arch. V původní verzi tudy souvislá chodba nevede.",
+  "cs2": [
+   628,
+   1410,
+   35
+  ],
+  "go": null
+ },
+ {
+  "num": 25,
+  "group": 3,
+  "place": 37,
+  "name": "func_vehicle",
+  "part": "",
+  "hint": "Dolní chodba mezi Yellow a Arch. Prohlédni dveře i oba přechody mezi materiály.",
+  "cs2": [
+   956,
+   1104,
+   -124
+  ],
+  "go": [
+   956,
+   1104,
+   -124
+  ]
+ },
+ {
+  "num": 26,
+  "group": 3,
+  "place": 39,
+  "name": "Arch",
+  "part": "horní ochoz",
+  "hint": "Projdi horní okraj prostoru nad oblouky a porovnej zábradlí, fasády a výhled dolů.",
+  "cs2": [
+   1184,
+   1104,
+   72
+  ],
+  "go": [
+   1184,
+   1104,
+   72
+  ]
+ },
+ {
+  "num": 27,
+  "group": 3,
+  "place": 38,
+  "name": "Arch",
+  "part": "spodní část",
+  "hint": "Dole u oblouků je pohyblivá hlava. Zkontroluj i její trasu a místo, kam ústí teleport od Tree-Mana.",
+  "cs2": [
+   1508,
+   1104,
+   -172
+  ],
+  "go": [
+   1508,
+   1104,
+   -172
+  ]
+ },
+ {
+  "num": 28,
+  "group": 4,
+  "place": 8,
+  "name": "as_crazytank.rmf",
+  "part": "",
+  "hint": "Prostor s tankem, pískem a skálou pod Sky Tunnel. U tanku je tlačítko spojené s výbuchy.",
+  "cs2": [
+   176,
+   531,
+   -100
+  ],
+  "go": [
+   176,
+   531,
+   -100
+  ]
+ },
+ {
+  "num": 29,
+  "group": 4,
+  "place": 7,
+  "name": "Glow Tube",
+  "part": "",
+  "hint": "Svítící zahnutá trubice u The Eye. Zkontroluj pulzující povrch, kovovou síť a odbočky.",
+  "cs2": [
+   1072,
+   -200,
+   -72
+  ],
+  "go": [
+   1072,
+   -200,
+   -72
+  ]
+ },
+ {
+  "num": 30,
+  "group": 4,
+  "place": 31,
+  "name": "Light Beams",
+  "part": "",
+  "hint": "Chodba ve tvaru L mezi Glow Tube a Grass Hall. Porovnej všech osm paprsků včetně těch nízko nad podlahou.",
+  "cs2": [
+   1856,
+   208,
+   -90
+  ],
+  "go": [
+   1856,
+   208,
+   -90
+  ]
+ },
+ {
+  "num": 31,
+  "group": 4,
+  "place": 30,
+  "name": "Grass Hall",
+  "part": "",
+  "hint": "Zelená chodba se zatáčkou propojuje stranu T s Arch a odbočkou k paprskům.",
+  "cs2": [
+   2464,
+   768,
+   -96
+  ],
+  "go": [
+   2464,
+   768,
+   -96
+  ]
+ },
+ {
+  "num": 32,
+  "group": 4,
+  "place": 6,
+  "name": "T Spawn",
+  "part": "",
+  "hint": "Červená síť na hvězdném pozadí. Projdi levou odbočku do Grass Hall i přední průchod do Garden.",
+  "cs2": [
+   2936,
+   1128,
+   -64
+  ],
+  "go": [
+   2936,
+   1128,
+   -64
+  ]
+ },
+ {
+  "num": 33,
+  "group": 5,
+  "place": 27,
+  "name": "Garden",
+  "part": "",
+  "hint": "Zahrada s vodní nádrží a pohyblivými kvádry. Zkontroluj hladinu, trávu a průchod pod kvádry.",
+  "cs2": [
+   2928,
+   -24,
+   -165
+  ],
+  "go": [
+   2928,
+   -24,
+   -165
+  ]
+ },
+ {
+  "num": 34,
+  "group": 5,
+  "place": 28,
+  "name": "The AWP",
+  "part": "",
+  "hint": "Úzká východní odbočka ze zahrady zakončená malou místností s pastí. Projdi ji až na konec.",
+  "cs2": [
+   3632,
+   -320,
+   -160
+  ],
+  "go": [
+   3632,
+   -320,
+   -160
+  ]
+ },
+ {
+  "num": 35,
+  "group": 5,
+  "place": 29,
+  "name": "Pudding",
+  "part": "",
+  "hint": "Západní odbočka ze zahrady. V chodbě se spouští past se zvukem. Podívej se i za pohyblivou část.",
+  "cs2": [
+   2392,
+   -328,
+   -164
+  ],
+  "go": [
+   2392,
+   -328,
+   -164
+  ]
+ },
+ {
+  "num": 36,
+  "group": 5,
+  "place": null,
+  "name": "Zadní místnost s pudinkem",
+  "part": "",
+  "hint": "Obrázek pudinku je dál na západ než samotná zóna Pudding. V CS:GO sem patří i rozbitné stěny a skryté tlačítko.",
+  "cs2": [
+   2048,
+   -328,
+   -140
+  ],
+  "go": [
+   2048,
+   -328,
+   -140
+  ]
+ },
+ {
+  "num": 37,
+  "group": 5,
+  "place": 11,
+  "name": "Coral Long",
+  "part": "jižní oblouk",
+  "hint": "Delší jižní větev obchází Round Room. U The Eye vyzkoušej rozbitný průchod u nápisu o dveřích.",
+  "cs2": [
+   2304,
+   -1104,
+   -74
+  ],
+  "go": [
+   2304,
+   -1104,
+   -74
+  ]
+ },
+ {
+  "num": 38,
+  "group": 5,
+  "place": 11,
+  "name": "Coral Long",
+  "part": "přes Round Room",
+  "hint": "Vezmi také kratší, severní větev ze zahrady do kulaté místnosti.",
+  "cs2": [
+   2496,
+   -770,
+   -101
+  ],
+  "go": [
+   2496,
+   -770,
+   -101
+  ]
+ },
+ {
+  "num": 39,
+  "group": 5,
+  "place": 10,
+  "name": "Round Room",
+  "part": "",
+  "hint": "Kulatá místnost s otáčivým objektem. Porovnej stěny, podlahu uprostřed a průchody na obou koncích.",
+  "cs2": [
+   2112,
+   -768,
+   -141
+  ],
+  "go": [
+   2112,
+   -768,
+   -141
+  ]
+ },
+ {
+  "num": 40,
+  "group": 5,
+  "place": 5,
+  "name": "The Eye",
+  "part": "",
+  "hint": "Velké oko na stěně, modré dlaždice a světelné efekty. Obejdi střed a prohlédni horní i dolní část.",
+  "cs2": [
+   1532,
+   -728,
+   -48
+  ],
+  "go": [
+   1532,
+   -728,
+   -48
+  ]
+ },
+ {
+  "num": 41,
+  "group": 5,
+  "place": null,
+  "name": "Komůrka za The Eye",
+  "part": "",
+  "hint": "Malá místnost jižně od oka u nápisu na stěně. V portu je uvnitř židle.",
+  "cs2": [
+   1576,
+   -1040,
+   -78
+  ],
+  "go": [
+   1576,
+   -1040,
+   -78
+  ]
+ },
+ {
+  "num": 42,
+  "group": 5,
+  "place": 4,
+  "name": "Red Grid",
+  "part": "",
+  "hint": "Červená mřížka mezi The Eye a Blue Room. Zkontroluj i průhledy do nižšího patra.",
+  "cs2": [
+   720,
+   -776,
+   -64
+  ],
+  "go": [
+   720,
+   -776,
+   -64
+  ]
+ },
+ {
+  "num": 43,
+  "group": 6,
+  "place": 12,
+  "name": "Hell Hall",
+  "part": "první dveře",
+  "hint": "Jižní část pod Red Grid. Zkontroluj vodu, skály, první obličej a jeho křik.",
+  "cs2": [
+   880,
+   -488,
+   -410
+  ],
+  "go": [
+   880,
+   -488,
+   -410
+  ]
+ },
+ {
+  "num": 44,
+  "group": 6,
+  "place": 12,
+  "name": "Hell Hall",
+  "part": "druhé dveře",
+  "hint": "Uprostřed zatáček pod Glow Tube. Křik se má ozvat v okolí druhých dveří.",
+  "cs2": [
+   1198,
+   -112,
+   -410
+  ],
+  "go": [
+   1198,
+   -112,
+   -410
+  ]
+ },
+ {
+  "num": 45,
+  "group": 6,
+  "place": 12,
+  "name": "Hell Hall",
+  "part": "třetí dveře",
+  "hint": "Severní část před Arch. Zkontroluj poslední obličej a porovnej dosah zvuku.",
+  "cs2": [
+   1264,
+   518,
+   -410
+  ],
+  "go": [
+   1264,
+   518,
+   -410
+  ]
+ },
+ {
+  "num": 46,
+  "group": 6,
+  "place": 35,
+  "name": "Long Hell",
+  "part": "otáčivé překážky",
+  "hint": "Dlouhá přímá chodba se čtyřmi otáčivými překážkami. V CS:GO jsou u posledních dvou rozbitné objekty meat1 a meat2.",
+  "cs2": [
+   1440,
+   2272,
+   -384
+  ],
+  "go": [
+   1440,
+   2272,
+   -384
+  ]
+ },
+ {
+  "num": 47,
+  "group": 6,
+  "place": 35,
+  "name": "Long Hell",
+  "part": "koncové dveře",
+  "hint": "Za dvojitými dveřmi s obličejem je návrat do prostředního výstupu u Tree-Mana.",
+  "cs2": [
+   1440,
+   3220,
+   -384
+  ],
+  "go": [
+   1440,
+   3220,
+   -384
+  ]
+ },
+ {
+  "num": 48,
+  "group": 6,
+  "place": 13,
+  "name": "Indy Hall",
+  "part": "tlačítko a balvan",
+  "hint": "Nejnižší chodba. U tlačítka se spustí balvan a rozbijí se stěny. Porovnej i prostor za nimi.",
+  "cs2": [
+   2112,
+   1080,
+   -640
+  ],
+  "go": [
+   2112,
+   1080,
+   -640
+  ]
+ },
+ {
+  "num": 49,
+  "group": 6,
+  "place": 13,
+  "name": "Indy Hall",
+  "part": "únikový průchod",
+  "hint": "Druhý konec kamenné chodby. Na východní straně jsou dveře a teleport zpět k Tree-Manovi.",
+  "cs2": [
+   2112,
+   442,
+   -654
+  ],
+  "go": [
+   2112,
+   442,
+   -654
+  ]
+ },
+ {
+  "num": 50,
+  "group": 7,
+  "place": null,
+  "name": "Návrat skrz obraz",
+  "part": "intotheart",
+  "hint": "Vstup na straně Tree-Mana přenáší hráče nad galerii. V CS2 stejnou část mapy obsluhují nové úseky Gallery Connector.",
+  "cs2": null,
+  "go": [
+   -1386,
+   1024,
+   -196
+  ]
+ },
+ {
+  "num": 51,
+  "group": 7,
+  "place": null,
+  "name": "Horní průchod u Yellow",
+  "part": "t_route1",
+  "hint": "Teleport u horního okraje Arch vede do úzké chodby nad Yellow. Je oddělená od sousední tajné zahrady.",
+  "cs2": null,
+  "go": [
+   416,
+   2144,
+   48
+  ]
+ },
+ {
+  "num": 52,
+  "group": 7,
+  "place": null,
+  "name": "Boční místnost u Indy Hall",
+  "part": "raiderteledoor",
+  "hint": "Na západ od chodby s balvanem je vedlejší místnost s časovým limitem a dvěma výstupy k Tree-Manovi.",
+  "cs2": null,
+  "go": [
+   1856,
+   576,
+   -646
+  ]
+ },
+ {
+  "num": 53,
+  "group": 7,
+  "place": null,
+  "name": "Tajná zahrada",
+  "part": "the_garden",
+  "hint": "Druhá zahrada nad Yellow. Součástí je postava a tlačítko u ruky. Vstupní teleport je v chodbě CT.",
+  "cs2": null,
+  "go": [
+   1000,
+   2096,
+   108
+  ]
+ },
+ {
+  "num": 54,
+  "group": 7,
+  "place": null,
+  "name": "Balón",
+  "part": "the_balloon",
+  "hint": "Mimo hlavní půdorys. Vstupní teleport je ve svislé šachtě mezi tankem a Sky Tunnel.",
+  "cs2": null,
+  "go": [
+   -14688,
+   15712,
+   1424
+  ]
+ },
+ {
+  "num": 55,
+  "group": 7,
+  "place": null,
+  "name": "Šachta volného pádu",
+  "part": "free_fall_tele",
+  "hint": "Dlouhý pád pod balónem. U dna je teleport vedoucí do závěrečné chodby.",
+  "cs2": null,
+  "go": [
+   -14474,
+   15712,
+   -9808
+  ]
+ },
+ {
+  "num": 56,
+  "group": 7,
+  "place": null,
+  "name": "Závěrečná chodba",
+  "part": "the_end_hall",
+  "hint": "Dlouhý příchod k posledním dveřím. Zkontroluj osvětlení, dveře a přechod do sálu.",
+  "cs2": null,
+  "go": [
+   14920,
+   12992,
+   -15952
+  ]
+ },
+ {
+  "num": 57,
+  "group": 7,
+  "place": null,
+  "name": "Závěrečný sál",
+  "part": "secret_spinner",
+  "hint": "Otáčivý střed, světla, pára a ovládací panel. V původní mapě jsou ochranné spouštěče s příkazem quit. Vyhni se přímému přesunu do sálu.",
+  "cs2": null,
+  "go": [
+   12688,
+   12992,
+   -15872
+  ]
+ }
+];
+const paths={"cs2": ["M-3792,-1296 -3496,-1296 -3440,-1324 -3440,-1296 -3384,-1296 -3328,-1324 -3328,-1296 -2572,-1296 -2572,-1304 -2508,-1296 -2512,-1308 -2500,-1300 -2508,-1328 -2496,-1332 -2484,-1296 -2380,-1296 -2380,-1304 -2372,-1296 -1712,-1296 -1712,-1456 -1300,-1176 -904,-1176 -896,-1184 -880,-1168 -888,-1160 -888,-1096 -852,-1088 -856,-1068 -888,-1076 -888,-896 -776,-896 -776,-920 -840,-920 -840,-1004 -856,-1032 -840,-1043 -840,-1092 -856,-1100 -840,-1100 -860,-1124 -840,-1116 -840,-1184 -856,-1196 -840,-1196 -840,-1236 -876,-1236 -876,-1248 -988,-1248 -952,-1276 -1024,-1276 -1024,-1304 -1024,-1556 -1048,-1556 -1060,-1580 -1024,-1592 -1024,-1696 -920,-1696 -912,-1724 -906,-1687 -896,-1728 -887,-1693 -880,-1700 -652,-1696 -652,-1728 -640,-1704 -628,-1720 -596,-1696 -500,-1696 -500,-1668 -464,-1668 -464,-1588 -436,-1564 -452,-1552 -452,-1536 -436,-1536 -436,-1528 -332,-1528 -328,-1664 -76,-1664 -76,-1700 -52,-1700 -52,-1664 -40,-1664 -40,-1700 -20,-1664 36,-1672 40,-1700 68,-1696 64,-1668 84,-1664 84,-1700 100,-1664 288,-1664 288,-1632 304,-1640 312,-1808 288,-1832 300,-1844 320,-1824 340,-1860 376,-1888 360,-1920 384,-1896 424,-1912 500,-1920 496,-1956 524,-1956 524,-1924 540,-1920 604,-1920 616,-1936 616,-1916 652,-1908 672,-1936 684,-1928 672,-1900 692,-1880 720,-1856 752,-1868 756,-1860 728,-1844 760,-1748 736,-1556 748,-1520 732,-1520 724,-1464 828,-1464 828,-1388 860,-1388 860,-1372 828,-1368 828,-1344 864,-1324 860,-1316 836,-1320 892,-1188 920,-1200 896,-1180 896,-1156 916,-1164 912,-1156 1044,-1156 1072,-1180 1072,-1424 1112,-1488 1116,-1516 1128,-1516 1152,-1552 1152,-1664 1264,-1664 1264,-1554 1276,-1548 1312,-1580 1320,-1568 1308,-1544 1428,-1544 1444,-1552 1444,-1544 1464,-1544 1464,-1552 1472,-1544 1560,-1544 1588,-1468 1612,-1472 1591,-1456 1612,-1448 1596,-1448 1600,-1424 1644,-1300 1692,-1288 1704,-1280 1700,-1268 1728,-1268 1728,-1180 1684,-1180 1684,-1168 1772,-1172 1844,-1156 1908,-1156 1972,-1176 1948,-1156 1988,-1152 1992,-1200 1996,-1180 2000,-1192 2012,-1192 2016,-1156 2048,-1172 2056,-1160 2048,-1152 2100,-1156 2236,-1136 2224,-1148 2240,-1144 2236,-1160 2252,-1164 2252,-1152 2312,-1108 2352,-1028 2328,-1047 2328,-1020 2344,-1024 2336,-1016 2360,-1008 2332,-1004 2372,-988 2368,-972 2320,-984 2328,-924 2320,-920 2316,-840 2328,-824 2356,-812 2412,-820 2404,-812 2424,-812 2432,-856 2448,-852 2448,-816 2464,-816 2456,-848 2468,-852 2480,-816 2512,-816 2512,-828 2660,-824 2652,-816 2676,-816 2688,-804 2688,-816 2720,-816 2720,-1600 2936,-1600 2992,-1568 3044,-1568 3044,-1600 3100,-1600 3152,-1568 3152,-552 2980,-552 2984,-520 3168,-520 3168,-128 3204,-116 3200,-104 3168,-112 3168,-52 3196,-60 3204,-48 3184,-36 3204,-28 3200,-12 3168,-20 3168,36 3196,24 3200,40 3168,60 3168,172 3196,192 3212,156 3212,208 3276,256 3296,256 3304,272 3296,272 3296,288 3312,292 3316,252 3332,252 3332,288 3584,288 3584,256 3620,220 3604,216 3604,200 3668,192 3660,184 3676,176 3692,192 3688,184 3712,192 3776,256 3776,384 3712,448 3708,480 3700,448 3688,464 3692,448 3648,448 3616,416 3596,432 3608,408 3584,384 3584,352 3332,352 3324,384 3308,384 3308,352 3296,348 3296,432 3304,432 3296,448 3184,524 3204,536 2872,544 2872,556 2860,556 2864,758 2876,752 2832,828 2832,1024 2864,1016 2868,1024 2868,1040 2832,1044 2832,1112 2868,1120 2864,1140 2832,1132 2832,1176 2852,1192 2736,1196 2544,1164 2392,1220 2392,1260 2380,1228 2160,1196 1800,1184 1800,1172 1832,1164 1832,1132 1804,1136 1800,1116 1832,1112 1836,928 1740,928 1744,964 1728,964 1728,1152 1424,1152 1423,933 1412,952 1396,944 1404,928 1368,936 1368,928 1152,928 1152,920 1132,920 1152,908 1152,760 1064,768 1028,812 1060,820 1060,840 1024,832 1024,944 904,944 904,968 896,968 916,984 908,1000 884,984 872,988 872,1016 856,1016 856,1032 816,1040 816,1016 804,1016 816,1004 816,976 824,976 824,944 716,944 716,980 692,980 692,944 416,944 416,816 376,768 332,768 332,788 320,768 304,768 308,760 288,760 288,1024 172,1024 168,1040 244,1040 244,1032 252,1040 324,1040 332,1028 332,1040 500,1040 500,1028 508,1040 688,1040 688,1320 696,1324 688,1324 696,1348 688,1344 688,2168 324,2168 312,2204 308,2168 192,2168 192,2352 288,2352 288,2264 352,2264 352,2352 708,2352 716,2316 728,2316 728,2352 1904,2352 1904,2672 716,2672 716,2688 704,2672 353,2672 372,2680 352,2680 352,2688 268,2680 287,2672 192,2672 192,2688 128,2688 128,2672 32,2676 32,2688 -32,2688 -32,2672 -124,2672 -128,2760 -192,2760 -192,2672 -1744,2672 -1744,2352 -200,2352 -192,2312 -172,2312 -168,2336 -128,2336 -128,2352 -32,2352 -32,2168 -496,2168 -504,2176 -504,2168 -528,2168 -528,1040 -116,1040 -116,1024 -320,1024 -320,944 -436,964 -440,984 -444,964 -464,968 -464,958 -500,960 -496,952 -552,940 -576,948 -576,940 -632,944 -632,936 -776,944 -816,976 -832,968 -836,984 -844,960 -928,920 -944,832 -936,832 -936,588 -992,592 -992,552 -1512,552 -1512,448 -1576,448 -1704,320 -1704,272 -2032,272 -2032,-80 -1712,-80 -1712,-248 -1736,-232 -1712,-256 -1712,-272 -1736,-256 -1732,-272 -1780,-272 -1780,-260 -1788,-272 -2560,-272 -2572,-244 -2572,-272 -3792,-272ZM-1712,-80 -1712,160 -1576,24 -1408,24 -1280,152 -1280,320 -1408,448 -1472,448 -1472,512 -992,512 -992,312 -1008,324 -1020,308 -992,284 -992,204 -1000,204 -992,196 -1016,184 -984,180 -984,160 -1008,160 -1008,136 -1024,128 -1008,128 -1008,-160 -776,-160 -776,-176 -784,-176 -784,-304 -776,-304 -776,-320 -1008,-320 -1008,-400 -1036,-392 -1044,-408 -1008,-420 -1008,-628 -1044,-628 -1044,-640 -1104,-640 -1104,-592 -1192,-592ZM2192,-576 2176,-576 2176,-528 2200,-528 2200,-512 2176,-512 2176,-424 2200,-424 2200,-408 2176,-408 2176,-312 2200,-312 2200,-288 2212,-288 2212,-276 2176,-268 2176,128 2240,128 2240,288 2560,292 2560,256 2580,256 2612,224 2612,180 2628,208 2636,200 2636,212 2648,204 2656,156 2672,160 2667,189 2696,160 2688,160 2688,60 2656,40 2656,24 2688,4 2688,-28 2664,-36 2688,-40 2688,-56 2652,-64 2652,-84 2688,-76 2688,-116 2652,-112 2652,-128 2688,-136 2688,-268 2664,-280 2688,-280 2688,-496 2652,-512 2872,-520 2872,-552 2720,-552 2720,-720 2652,-732 2648,-720 2640,-732 2604,-716 2564,-716 2552,-692 2548,-708 2508,-708 2512,-684 2496,-708 2472,-708 2440,-680 2432,-688 2432,-660 2468,-668 2468,-644 2436,-640 2424,-628 2468,-580 2464,-556 2408,-568 2296,-568 2292,-560 2200,-568 2200,-584 2188,-584ZM1468,-144 1476,528 1540,528 1536,496 1552,492 1568,496 1568,528 1652,528 1652,508 1664,528 1920,528 1920,692 1948,688 1952,700 1964,648 1976,667 1976,644 2028,584 2000,580 2024,572 2036,548 2020,536 2044,532 2052,500 2060,500 2060,523 2068,504 2068,528 2096,496 2088,516 2104,508 2096,524 2128,520 2120,508 2164,532 2184,516 2188,524 2208,520 2212,556 2196,556 2228,620 2248,612 2252,668 2292,696 2292,712 2316,720 2324,688 2332,688 2332,720 2432,740 2504,716 2504,700 2628,712 2636,700 2636,712 2676,720 2680,692 2692,688 2700,724 2736,704 2740,596 2724,596 2740,584 2740,544 2688,536 2648,500 2560,448 2560,368 2500,364 2492,376 2480,364 2240,368 2240,468 1904,468 1904,128 2048,128 2048,72 2028,72 2024,52 2048,52 2048,-144ZM1954,836 1920,828 1920,928 1912,928 1908,964 1940,996 1924,1008 1908,992 1912,1096 2000,1084 2160,1084 2340,1112 2336,1084 2344,1084 2356,1116 2368,1116 2544,1052 2688,1076 2736,1036 2736,828 2712,840 2724,824 2704,824 2704,848 2692,848 2688,812 2584,844 2600,856 2576,848 2580,868 2548,848 2528,852 2532,844 2432,820 2336,820 2336,832 2328,820 2312,820 2292,836 2270,836 2256,856 2288,848 2292,856 2252,876 2268,908 2248,900 2224,924 2244,940 2212,944 2180,1024 2176,992 2151,1007 2172,1012 2168,1024 2136,1020 2112,1036 2126,1009 2080,1048 2060,1028 2088,1012 2060,1004 2060,1036 2052,1036 2040,988 1996,960 2000,952 2032,961 1972,904 1989,907 1968,880 1975,876ZM1264,-604 1264,-576 1152,-576 1152,-656 1120,-644 1112,-652 1108,-672 1140,-680 1128,-696 1092,-692 1088,-708 1116,-712 1072,-792 1048,-796 1048,-272 2032,-272 2048,-280 2048,-596 2012,-604 2016,-632 2048,-624 2048,-640 2368,-648 2368,-672 2352,-672 2340,-716 2288,-724 2276,-720 2280,-708 2264,-720 2244,-712 2228,-732 2224,-708 2215,-750 2208,-724 2200,-764 2184,-772 2192,-776 2184,-812 2196,-812 2188,-828 2200,-832 2192,-1016 2156,-1052 2112,-1060 2036,-1040 2016,-1048 2000,-1012 1984,-1052 1880,-1056 1804,-1048 1772,-1032 1772,-1040 1684,-1040 1684,-1028 1728,-1028 1728,-940 1700,-940 1704,-928 1696,-928 1696,-604 1520,-604 1512,-664 1500,-664 1504,-644 1496,-648 1492,-620 1480,-620 1464,-664 1320,-664 1320,-620 1296,-620 1296,-604ZM1984,256 1984,384 2112,384 2112,256ZM1444,928 1436,956 1544,956 1544,928ZM-884,176 -816,176 -784,164 -776,184 -732,184 -732,192 -768,200 -768,288 -624,288 -624,332 -664,336 -624,344 -644,347 -624,352 -624,412 -664,416 -624,424 -644,427 -624,432 -624,480 -768,480 -760,592 -824,596 -824,828 -776,864 -672,864 -672,872 -592,864 -584,872 -524,860 -524,848 -464,840 -420,840 -432,848 -320,864 -312,604 -296,632 -268,612 -268,580 -256,604 -228,584 -252,572 -232,572 -252,552 -228,560 -232,540 -212,564 -208,548 -204,564 -188,552 -192,572 -56,568 -56,556 -180,556 -140,520 -72,520 -72,532 -56,532 -56,520 20,520 20,532 36,532 36,520 108,520 148,556 85,558 128,572 180,572 220,604 256,588 240,612 264,636 288,640 288,696 308,696 376,688 416,640 424,476 440,512 680,512 676,480 692,476 700,488 716,488 716,512 1024,512 1024,520 1044,520 1024,532 1024,636 1044,632 1028,644 1064,688 1152,696 1152,652 1116,656 1116,640 1152,632 1152,544 1144,536 1160,520 1168,528 1288,528 1280,496 1304,492 1316,539 1316,316 716,316 716,360 700,360 692,316 676,316 676,-76 660,-76 660,-100 690,-107 660,-116 660,-128 700,-128 652,-176 652,-168 632,-168 632,-192 624,-192 624,-384 640,-384 640,-576 516,-576 516,-608 672,-608 672,-452 688,-444 688,-704 624,-736 560,-736 528,-712 524,-720 496,-704 496,-764 484,-772 501,-778 464,-796 490,-796 476,-808 484,-820 456,-832 456,-872 480,-880 480,-896 496,-885 496,-896 560,-864 592,-872 584,-864 816,-864 880,-804 912,-800 906,-771 880,-780 880,-716 916,-712 916,-692 880,-692 880,-428 916,-432 916,-416 880,-408 880,-220 888,-212 880,-196 900,-180 872,-188 872,-176 860,-188 808,-136 816,-116 828,-116 828,164 1316,164 1316,-120 1356,-128 1360,-144 960,-144 968,-976 1040,-976 1036,-996 1072,-1000 1072,-1020 1040,-1024 1040,-1044 1073,-1039 1040,-1054 888,-1052 888,-1020 876,-1020 868,-1052 844,-1052 704,-1040 696,-1016 696,-1024 684,-1008 672,-1016 684,-1048 656,-1072 648,-1056 640,-1104 640,-1200 656,-1200 648,-1360 544,-1360 544,-1348 528,-1348 528,-1216 536,-1204 524,-1204 528,-1164 520,-1160 508,-1160 500,-1204 336,-1204 324,-1160 300,-1164 312,-1216 304,-1216 304,-1288 176,-1280 168,-1264 208,-1264 212,-1248 280,-1180 264,-1180 264,-864 280,-864 288,-880 316,-864 368,-864 380,-840 396,-836 384,-828 400,-820 388,-800 380,-804 380,-760 352,-744 328,-744 336,-736 264,-732 264,-708 292,-664 264,-684 264,-620 308,-620 289,-608 496,-608 496,-576 264,-576 264,-528 308,-528 308,-516 264,-512 264,-420 276,-404 264,-404 264,-260 232,-224 252,-212 220,-212 128,-100 124,-52 104,-28 140,-40 56,28 48,48 16,64 48,64 56,92 48,92 48,292 56,292 48,320 20,320 20,332 -56,332 -56,320 -80,320 -80,300 -92,292 -80,292 -80,92 -88,92 -80,64 -56,64 -45,48 -80,48 -80,36 -124,4 -136,24 -148,16 -140,-8 -176,-36 -164,-52 -136,-40 -136,-68 -128,-60 -116,-88 -76,-128 -76,-180 -68,-184 -63,-160 -52,-160 -29,-185 -44,-220 8,-232 24,-256 24,-320 -188,-320 -200,-304 -200,-320 -208,-320 -208,-587 -216,-568 -216,-588 -240,-564 -224,-604 -238,-631 -240,-608 -248,-624 -272,-624 -280,-580 -300,-572 -304,-608 -384,-608 -392,-600 -400,-616 -416,-616 -416,-424 -392,-416 -396,-392 -416,-396 -416,-344 -392,-340 -392,-328 -416,-328 -416,-320 -712,-320 -700,-204 -712,-160 -688,-160 -680,-132 -688,-132 -688,160 -884,160ZM719,-1355 704,-1200 768,-1184 780,-1208ZM536,-1712 528,-1712 528,-1604 536,-1592 528,-1472 640,-1464 616,-1784 600,-1792 588,-1772 588,-1792 548,-1792 540,-1776 540,-1792 528,-1768ZM128,2168 32,2168 32,2340 64,2340 44,2352 128,2352ZM-648,-1042 -628,-1032 -648,-1004 -632,-980 -648,-980 -648,-920 -712,-908 -712,-896 -416,-896 -416,-800 -392,-796 -416,-792 -412,-712 -400,-712 -400,-736 -304,-736 -304,-772 -284,-772 -280,-736 -268,-728 -276,-720 -248,-720 -240,-736 -238,-721 -224,-764 -220,-728 -88,-744 -72,-728 -80,-720 -80,-620 -48,-628 -44,-612 -80,-604 -80,-480 -16,-448 24,-452 24,-508 -20,-516 -20,-528 24,-532 24,-600 -20,-616 24,-620 24,-700 8,-716 24,-716 24,-1172 12,-1172 76,-1248 68,-1256 104,-1276 -44,-1280 -44,-1268 -64,-1268 -68,-1280 -140,-1280 -148,-1244 -156,-1244 -156,-1280 -328,-1280 -328,-1403 -336,-1384 -336,-1416 -436,-1416 -460,-1388 -448,-1396 -436,-1380 -464,-1356 -464,-1276 -500,-1276 -500,-1248 -596,-1248 -628,-1224 -638,-1239 -648,-1224 -648,-1172 -632,-1148 -648,-1160 -648,-1088 -632,-1076 -648,-1076 -628,-1052 -648,-1064ZM-1104,-704 -1008,-704 -1008,-784 -1044,-796 -1040,-816 -1020,-816 -1020,-848 -1008,-832 -1008,-868 -1044,-876 -1044,-888 -960,-896 -960,-1088 -1024,-1092 -1024,-1048 -1104,-1064ZM-2256,-80 -2256,272 -3792,272 -3792,-80Z", "M1972,-960 1968,-1216 2060,-1216 2060,-1408 2164,-1408 2164,-1216 2256,-1216 2256,-1040 2272,-1024 2256,-1008 2240,-936 2224,-936 2220,-960 2196,-940 2216,-932 2192,-932 2192,-540 2200,-532 2192,-528 2192,-384 2220,-384 2220,-364 2192,-364 2192,-280 2208,-264 2189,-236 2192,-152 2224,-160 2228,-144 2212,-136 2228,-124 2224,-108 2192,-120 2192,96 2032,96 2032,-124 1996,-140 2000,-152 2032,-144 2032,-240 2016,-264 2032,-280 2032,-388 2024,-396 2032,-396 2032,-520 2004,-520 2004,-536 2032,-540 2032,-624 2004,-628 2004,-648 2032,-648 2032,-776 2024,-776 2032,-784 2032,-924 2004,-924 2004,-944 2016,-944 1996,-964 1992,-944 1976,-948 1976,-968ZM1440,-3488 1440,-3524 1464,-3524 1464,-3488 1536,-3488 1536,-3264 1664,-3264 1664,-1280 1216,-1280 1216,-3264 1344,-3264 1344,-3488ZM712,1000 720,968 708,952 740,964 740,956 728,936 724,868 712,872 720,852 692,820 708,808 730,830 728,678 708,668 724,624 696,632 692,616 732,604 744,564 712,544 716,536 748,548 768,504 740,488 776,488 796,440 804,444 840,384 820,384 832,364 816,360 808,344 832,336 836,312 844,316 861,300 852,248 900,232 908,180 953,199 1000,128 1000,76 992,76 968,-52 952,-60 964,-64 940,-100 960,-136 936,-128 932,-148 980,-164 1000,-212 964,-212 1000,-228 1012,-252 1004,-280 1032,-336 1060,-356 1048,-356 1080,-392 1076,-408 1116,-444 1138,-494 1132,-500 1152,-500 1152,-524 1164,-528 1169,-492 1176,-512 1176,-502 1188,-508 1176,-520 1188,-524 1188,-564 1156,-548 1148,-564 1188,-588 1188,-624 1172,-620 1164,-656 1136,-672 1163,-674 1132,-684 1152,-696 1140,-704 1156,-700 1160,-724 1148,-784 1160,-828 1136,-844 1156,-844 1168,-872 1180,-872 1172,-884 1192,-876 1192,-892 1200,-880 1200,-896 1216,-912 1216,-896 1244,-896 1244,-908 1248,-896 1252,-908 1264,-908 1264,-896 1336,-896 1340,-928 1352,-928 1352,-900 1360,-912 1356,-896 1376,-896 1380,-932 1396,-928 1396,-896 1416,-896 1432,-928 1444,-920 1456,-880 1468,-896 1468,-872 1484,-880 1484,-824 1508,-848 1512,-840 1496,-812 1512,-792 1500,-788 1508,-704 1496,-700 1496,-688 1520,-672 1488,-612 1484,-552 1477,-566 1472,-532 1456,-532 1452,-508 1452,-492 1464,-492 1452,-484 1460,-460 1452,-464 1452,-444 1484,-424 1464,-400 1433,-427 1440,-412 1424,-388 1428,-364 1420,-360 1408,-395 1388,-364 1396,-364 1388,-356 1420,-352 1416,-328 1372,-340 1336,-296 1296,-264 1284,-276 1264,-252 1280,-214 1328,-212 1292,-196 1304,-188 1304,-160 1316,-144 1316,-80 1296,-20 1304,4 1328,-4 1288,28 1288,68 1300,56 1304,76 1300,144 1324,148 1276,160 1240,232 1204,264 1212,276 1196,276 1196,292 1188,284 1192,312 1168,327 1168,340 1188,340 1188,352 1165,358 1141,380 1168,380 1168,396 1132,400 1132,424 1120,428 1116,416 1112,444 1088,444 1088,488 1072,488 1072,480 1048,496 1064,504 1048,504 1040,532 1052,556 1036,556 1036,572 1030,559 1024,588 1032,664 1044,640 1048,660 1076,660 1048,680 1056,680 1068,724 1100,724 1100,736 1069,744 1088,768 1076,780 1052,764 1032,856 1044,908 1068,912 1060,968 1080,980 1064,996 1076,996 1068,1052 1100,1052 1068,1064 1084,1076 1060,1076 1044,1116 1044,1096 1032,1096 1024,1136 960,1140 960,1172 940,1172 940,1136 908,1136 908,1168 896,1172 884,1168 884,1136 840,1136 836,1160 816,1160 816,1136 768,1136 768,1080 756,1092 736,1088 744,1036 732,1004ZM300,-796 319,-796 300,-804 304,-820 336,-812 336,-976 344,-972 344,-1008 304,-1008 312,-1248 328,-1216 504,-1216 504,-1240 520,-1240 528,-1068 544,-1068 528,-1060 528,-1008 464,-1008 464,-992 496,-960 496,-816 524,-804 496,-804 496,-720 512,-712 496,-704 496,-544 532,-528 524,-516 496,-524 492,-508 512,-476 504,-468 480,-488 424,-432 424,-448 408,-448 408,-412 392,-412 388,-448 348,-496 312,-484 308,-492 336,-512 336,-524 308,-516 300,-528 336,-548 336,-736 300,-744 300,-764 336,-760 336,-784Z"], "go": ["M-3792,-1312 -2080,-1312 -2080,-1296 -2048,-1296 -2048,-1312 -1936,-1312 -1936,-1296 -1712,-1296 -1712,-1456 -1184,-1104 -1184,-896 -1164,-888 -1164,-712 -1012,-712 -1020,-848 -1012,-848 -1008,-896 -784,-896 -784,-916 -836,-916 -836,-1240 -1024,-1248 -1024,-1696 -464,-1696 -464,-1536 -336,-1536 -336,-1660 -328,-1664 288,-1664 288,-1600 304,-1600 304,-1792 316,-1836 328,-1836 364,-1888 384,-1888 384,-2176 448,-2176 448,-1920 488,-1920 496,-1944 560,-1944 560,-1920 576,-1920 576,-2272 1056,-2272 1088,-2176 1088,-2048 1056,-2048 1088,-2016 1056,-1920 1024,-1920 1024,-1904 976,-1904 976,-1920 660,-1920 660,-1896 704,-1872 760,-1788 760,-1688 748,-1688 736,-1552 736,-1440 724,-1440 712,-1316 712,-1196 788,-1188 788,-1180 852,-1160 972,-1160 984,-1180 1016,-1180 1016,-1168 1064,-1160 1064,-1200 972,-1200 972,-1264 1064,-1264 1064,-1436 1080,-1436 1116,-1492 1116,-1512 1128,-1512 1152,-1552 1152,-1664 1728,-1664 1728,-1188 1984,-1152 2040,-1152 2040,-1160 2308,-1152 2312,-820 2716,-816 2720,-1568 3152,-1568 3160,-1560 3160,-564 3152,-552 2988,-552 2988,-520 3168,-520 3168,164 3188,164 3188,188 3212,188 3212,212 3260,212 3260,240 3288,240 3288,256 3296,256 3296,288 3584,288 3588,240 3600,240 3616,212 3640,200 3640,188 3712,188 3776,264 3788,264 3788,384 3776,384 3760,412 3748,412 3736,436 3712,448 3648,448 3584,384 3584,360 3316,360 3316,348 3296,348 3296,448 3260,484 3236,492 3236,512 3208,512 3188,536 3168,544 2860,544 2864,784 2860,812 2844,812 2836,824 2836,1160 2800,1200 2588,1184 2588,1176 2544,1168 2460,1200 2460,1212 2420,1212 2388,1224 2388,1236 2340,1236 2340,1228 2232,1212 2164,1212 2164,1200 1832,1192 1836,936 1612,936 1612,960 1728,960 1728,1152 1424,1152 1424,960 1540,960 1540,936 1164,936 1152,928 1152,760 1064,768 1036,812 1024,812 1024,944 912,944 912,984 840,984 840,944 416,944 416,816 376,768 288,760 288,1024 188,1024 188,1040 688,1040 688,2184 192,2184 192,2752 128,2752 128,2184 32,2184 32,2752 -32,2752 -32,2184 -512,2184 -512,2176 -528,2176 -524,2160 -536,2160 -536,1040 80,1040 80,1024 -320,1024 -320,944 -364,948 -364,960 -464,968 -464,960 -560,960 -560,936 -776,944 -816,976 -860,960 -860,952 -912,936 -936,912 -944,832 -936,832 -936,616 -944,616 -944,592 -960,584 -992,592 -992,560 -1512,560 -1512,448 -1576,448 -1712,312 -1712,140 -1692,140 -1684,112 -1660,108 -1660,88 -1636,84 -1636,64 -1612,60 -1612,40 -1592,40 -1584,12 -1412,12 -1412,24 -1280,152 -1280,320 -1388,436 -1408,448 -1464,448 -1464,512 -992,512 -984,160 -1012,160 -1012,-160 -784,-160 -784,-316 -1012,-316 -1012,-640 -1184,-640 -1184,-592 -1532,-256 -2032,-256 -2032,-264 -3792,-256ZM1460,-140 1460,512 1424,512 1424,528 1920,528 1920,736 1936,736 1936,800 1920,800 1912,1088 2236,1088 2236,1100 2300,1112 2392,1112 2416,1104 2416,1088 2460,1088 2488,1076 2488,1064 2544,1056 2660,1064 2660,1076 2688,1080 2688,1064 2708,1064 2736,1040 2736,836 2716,836 2716,812 2688,812 2660,824 2660,836 2588,848 2588,860 2540,860 2540,852 2480,836 2440,836 2440,824 2412,824 2412,836 2316,836 2304,832 2304,800 2288,800 2288,736 2304,736 2304,720 2448,740 2488,728 2488,712 2560,704 2660,712 2660,724 2688,728 2688,712 2716,712 2716,688 2736,688 2740,544 2664,536 2664,524 2608,484 2588,484 2588,468 2564,460 2560,448 2560,364 2240,368 2240,448 1920,448 1920,192 2480,192 2480,288 2560,288 2564,240 2616,240 2616,212 2640,212 2640,188 2664,188 2664,164 2688,164 2688,-520 2880,-520 2880,-552 2720,-552 2716,-716 2540,-716 2448,-704 2448,-560 2188,-560 2188,136 2040,136 2040,-140ZM2432,288 2432,240 2240,240 2240,288ZM1048,-937 1048,-272 2040,-272 2040,-636 2188,-640 2188,-660 2336,-660 2336,-704 2192,-716 2188,-1056 2036,-1056 2036,-1040 1988,-1040 1988,-1057 1960,-1052 1960,-1040 1916,-1040 1916,-1048 1744,-1024 1744,-1040 1696,-1040 1696,-1024 1728,-1024 1728,-544 1152,-544 1152,-656 1064,-788 1064,-960 1080,-960 1080,-988 1068,-988ZM2140,64 2140,16 2088,12 2088,64ZM1984,384 2112,384 2112,256 1984,256ZM1412,-1412 1464,-1412 1464,-1464 1412,-1464ZM-80,-64 -36,-116 -36,-136 -20,-136 -12,-160 0,-160 16,-188 88,-256 88,-316 -212,-316 -212,-588 -236,-588 -236,-616 -412,-612 -412,-316 -712,-316 -704,-304 -704,-176 -712,-176 -712,-160 -688,-160 -688,160 -912,160 -912,176 -816,176 -816,188 -784,188 -784,176 -768,176 -764,288 -620,288 -620,480 -764,480 -764,584 -768,592 -812,584 -808,840 -788,840 -776,864 -512,864 -512,840 -412,840 -412,848 -320,864 -320,640 -284,640 -284,612 -260,612 -260,588 -236,588 -236,564 -184,564 -184,540 -160,540 -160,512 136,512 136,540 160,540 160,564 188,564 188,588 236,588 236,612 260,612 260,640 288,640 288,688 376,688 416,640 416,512 1024,512 1024,640 1036,640 1044,664 1060,664 1064,688 1152,688 1152,528 1360,528 1360,512 1328,512 1328,312 688,312 688,-140 664,-140 664,-164 640,-164 640,-188 616,-188 616,-388 640,-388 640,-576 260,-576 260,-440 212,-440 212,-240 196,-240 188,-216 172,-216 160,-188 88,-108 88,-88 60,-80 60,-60 112,-60 112,12 88,12 88,36 12,48 12,64 48,64 48,320 36,320 36,336 -84,336 -84,64 -48,64 -48,48 -112,36 -112,12 -136,12 -136,-60ZM1312,-736 1360,-736 1360,-788 1312,-788ZM288,-1280 168,-1280 168,-1264 208,-1264 212,-1236 236,-1236 236,-1212 260,-1212 260,-864 368,-864 368,-840 352,-840 368,-832 368,-768 336,-756 336,-736 260,-732 260,-608 672,-608 672,-388 688,-388 688,-704 640,-716 640,-728 624,-736 560,-736 536,-716 496,-704 488,-716 488,-888 496,-896 536,-888 536,-876 560,-864 816,-864 860,-836 876,-812 888,-812 888,-188 860,-188 860,-164 836,-164 836,-140 812,-140 816,176 1328,176 1328,-128 1340,-128 1340,-140 960,-144 960,-1056 880,-1056 836,-1048 836,-1040 688,-1040 640,-1088 640,-1188 656,-1200 656,-1216 648,-1316 640,-1316 624,-1716 616,-1716 616,-1768 596,-1788 556,-1788 536,-1768 536,-1216 304,-1216 304,-1536 288,-1536ZM-464,-1248 -640,-1240 -640,-916 -712,-916 -712,-896 -416,-896 -412,-712 -400,-712 -400,-736 -280,-736 -272,-720 -236,-720 -236,-736 -80,-736 -80,-488 -64,-488 -64,-472 -40,-460 -12,-460 -12,-448 16,-448 16,-1212 40,-1212 40,-1236 64,-1236 64,-1260 116,-1264 116,-1280 -328,-1280 -336,-1288 -336,-1416 -464,-1416ZM-840,-540 -840,-488 -592,-488 -592,-764 -656,-764 -656,-548 -664,-540ZM2048,1012 2016,1012 2016,984 1988,984 1988,540 2040,540 2040,512 2088,500 2088,488 2136,488 2136,500 2188,512 2188,540 2236,540 2236,984 2212,984 2212,1012 2176,1012 2160,1036 2064,1036ZM-192,3584 -192,3572 -128,3572 -128,3584 -32,3584 -20,3580 -20,3560 20,3560 20,3580 32,3584 128,3584 128,3572 140,3576 140,3560 180,3560 192,3584 288,3584 288,3440 352,3440 352,3584 1904,3584 1904,3712 1912,3712 1904,3904 192,3912 180,3932 144,3932 144,3920 128,3920 128,3912 32,3912 20,3932 -16,3932 -16,3920 -32,3920 -32,3912 -128,3912 -128,4056 -192,4056 -192,3912 -1744,3904 -1744,3584ZM1216,-1920 1216,-2272 1408,-2272 1408,-1920Z", "M1744,-432 1740,-488 1788,-488 1788,-664 1740,-664 1744,-720 1788,-720 1788,-736 1920,-736 1920,-612 2032,-612 2032,-920 2040,-920 1964,-988 1964,-1188 2000,-1188 2008,-1216 2048,-1216 2048,-1664 2176,-1664 2176,-1216 2216,-1216 2224,-1188 2260,-1188 2260,-988 2184,-920 2192,-920 2192,-468 2212,-460 2212,-416 2192,-416 2192,88 2164,88 2184,96 2048,96 2032,88 2032,0 2040,0 2040,-32 2032,-32 2032,-560 1920,-560 1920,-416 1788,-416 1788,-432ZM1216,-3264 1344,-3264 1344,-3488 1536,-3488 1536,-3264 1664,-3264 1664,-1280 1216,-1280ZM776,1084 764,1084 764,1060 740,1060 740,1036 716,1036 716,864 740,864 740,840 764,840 764,812 776,812 792,752 776,712 764,712 764,660 740,660 740,636 716,636 716,488 740,488 740,464 764,464 764,412 788,412 788,388 836,388 836,404 888,324 888,312 864,312 864,264 888,264 888,212 916,212 916,188 940,188 940,140 964,140 964,40 988,40 988,12 1016,12 1016,-36 1032,-64 1016,-88 1016,-116 988,-116 988,-140 964,-140 964,-260 988,-260 988,-288 1016,-288 1016,-336 1040,-336 1040,-360 1064,-360 1064,-412 1088,-412 1088,-436 1116,-436 1116,-460 1140,-460 1140,-512 1164,-512 1164,-836 1188,-836 1188,-860 1208,-860 1216,-888 1248,-896 1408,-896 1428,-872 1428,-736 1448,-688 1460,-688 1460,-660 1512,-660 1512,-516 1488,-516 1488,-464 1460,-464 1460,-440 1436,-440 1436,-416 1412,-416 1412,-364 1388,-364 1388,-340 1360,-340 1360,-288 1336,-288 1336,-264 1312,-264 1312,-240 1256,-240 1256,-160 1312,-160 1312,136 1288,136 1288,184 1260,184 1260,212 1236,212 1236,260 1212,260 1212,284 1188,284 1188,336 1160,336 1160,384 1136,384 1136,412 1112,412 1112,460 1088,460 1088,484 1060,484 1060,1084 1036,1084 1036,1112 1012,1112 988,1136 816,1136 788,1112ZM488,-488 436,-440 388,-440 356,-488 340,-488 336,-840 364,-840 364,-864 336,-864 336,-960 364,-988 364,-1008 304,-1008 304,-1216 536,-1212 536,-1016 528,-1008 464,-1008 464,-992 488,-988 496,-960 496,-512Z"]};
+
+const el=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=n=>String(n).padStart(2,'0');
+const key='blahhh-walk-v1';
+let data={},mem=false,group=0,mode='section',game='cs2',selected=1;
+try{data=JSON.parse(localStorage.getItem(key)||'{}')||{};localStorage.setItem(key,JSON.stringify(data))}catch(e){mem=true}
+const games=['go','cs2'],label={go:'CS:GO',cs2:'CS2'};
+const status=()=>el('status').textContent=mem?'Stav platí do zavření. Zápis si stáhni.':'Stav se ukládá v tomto prohlížeči. Zápis obsahuje oba průchody i poznámky.';
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){mem=true}status()}
+const state=s=>data[s.num]||(data[s.num]={});
+const done=s=>games.every(v=>!s[v]||state(s)[v]);
+const fullname=s=>s.name+(s.part?' · '+s.part:'');
+const numbered=s=>id(s.num)+'  '+fullname(s);
+const chosen=()=>stops[selected-1];
+function progress(){
+ for(const v of games){
+  const valid=stops.filter(s=>s[v]);
+  const count=valid.filter(s=>state(s)[v]).length;
+  el('num'+v).textContent=count+' / '+valid.length;
+  el('track'+v).style.width=(count/valid.length*100)+'%';
+ }
+ el('todo').textContent='Zbývá '+stops.filter(s=>!done(s)).length;
+ groups.forEach((g,k)=>{
+  const button=el('g'+k);
+  const completed=stops.filter(s=>s.group===k).every(done);
+  button.classList.toggle('done',completed);
+  button.firstElementChild.textContent=completed?'✓':id(k+1);
+ });
+}
+function changeGroup(k,num){
+ if(k<0||k>=groups.length)return;
+ group=k; mode='section'; el('search').value='';
+ selected=num||stops.find(s=>s.group===k&&!done(s))?.num||stops.find(s=>s.group===k).num;
+ if(!chosen()[game])game=game==='go'?'cs2':'go';
+ show();
+}
+function choose(n){
+ const s=stops[n-1];
+ if(mode!=='section'){changeGroup(s.group,n);el('contents').scrollIntoView({block:'nearest'});return}
+ selected=n;
+ if(!s[game])game=game==='go'?'cs2':'go';
+ detail();
+}
+function drawMap(){
+ const w=Math.max(140,el('map').clientWidth),h=el('map').clientHeight||234;
+ const visible=stops.filter(s=>s.group===group&&s[game]&&Math.abs(s[game][0])<4000);
+ const extra=group===7&&game==='go';
+ if(!visible.length){el('map').textContent='Tato část je jen v CS:GO.';return}
+ const bottom=extra?42:0;
+ const pts=visible.map(s=>[s[game][0],-s[game][1]]);
+ const col=k=>pts.map(p=>p[k]);
+ const cx=(Math.min(...col(0))+Math.max(...col(0)))*.5,cy=(Math.min(...col(1))+Math.max(...col(1)))*.5;
+ const scale=Math.min((w-40)/(Math.max(...col(0))-Math.min(...col(0))+660),(h-bottom-40)/(Math.max(...col(1))-Math.min(...col(1))+640));
+ const dx=w/2-cx*scale,dy=(h-bottom)/2-cy*scale;
+ const line='var(--sub)',fill='var(--brand)',alt='var(--other)';
+ const r=w<200?9:11.5;
+ let shape='<g transform="translate('+dx+' '+dy+') scale('+scale+')">';
+ for(const i of [0,1]){
+  const active=(group===6)===(i===1);
+  shape+='<path d="'+paths[game][i]+'" stroke="'+line+'" stroke-opacity="'+(active?.68:.33)+'" stroke-width="1" vector-effect="non-scaling-stroke" fill-rule="evenodd" fill="'+(active?fill:line)+'" fill-opacity="'+(active?.18:.06)+'" />';
+ }
+ shape+='</g>';
+ let leaders='',buttons='';
+ const used=[];
+ function mark(s,x,y,extra=false){
+  const active=s.num===selected;
+  let a=x,b=y,found=false;
+  for(let dist=0;dist<95&&!found;dist+=4){
+   for(let j=0;j<20;j++){
+    const u=x+dist*Math.cos(j*Math.PI/10),v=y+dist*Math.sin(j*Math.PI/10);
+    if(u<r+2||u>w-r-2||v<r+2||v>h-bottom-r-2||used.some(p=>Math.hypot(u-p[0],v-p[1])<2*r+3))continue;
+    a=u;b=v;found=true;break
+   }
+  }
+  if(extra){a=x;b=y}
+  used.push([a,b]);
+  if(Math.hypot(a-x,b-y)>r)leaders+='<path d="M'+a+' '+b+'L'+x+' '+y+'" stroke="currentColor"/><circle cx="'+x+'" cy="'+y+'" r="2" fill="currentColor"/>';
+  buttons+='<g transform="translate('+a+' '+b+')" data-marker="'+s.num+'" role="button" tabindex="0" aria-label="'+esc(numbered(s))+'"><title>'+esc(numbered(s))+'</title>';
+  if(active) buttons+='<circle r="'+(r+3)+'" stroke="'+fill+'" stroke-width="2.5" fill="none"/>';
+  buttons+='<circle r="'+r+'" fill="'+(active?'var(--ink)':'var(--panel)')+'" stroke="'+(state(s)[game]?fill:'var(--ink)')+'" stroke-width="'+(state(s)[game]?2.4:1.2)+'"/><text text-anchor="middle" y="3.6" font-weight="680" font-size="'+(w<200?9:11)+'" fill="'+(active?'var(--panel)':'var(--ink)')+'">'+id(s.num)+'</text></g>';
+ }
+ visible.forEach((s,j)=>mark(s,pts[j][0]*scale+dx,pts[j][1]*scale+dy));
+ if(extra){
+  shape+='<rect y="'+(h-bottom)+'" width="'+w+'" height="'+bottom+'" fill="var(--panel)"/><text x="'+w/2+'" y="'+(h-31)+'" fill="var(--sub)" text-anchor="middle" font-size="10">Mimo hlavní mapu</text>';
+  stops.filter(s=>s.group===7&&Math.abs(s.go[0])>4000).forEach((s,j)=>mark(s,w*(j+.5)/4,h-15,true));
+ }
+ el('map').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg" aria-label="Orientační plán '+label[game]+'">'+shape+leaders+buttons+'</svg>';
+}
+function detail(){
+ const s=chosen();
+ document.querySelectorAll('.row').forEach(e=>e.classList.toggle('sel',+e.dataset.row===s.num));
+ for(const k of games){
+  el(k).setAttribute('aria-pressed',String(game===k));
+  el(k).disabled=!stops.some(r=>r.group===group&&r[k]);
+ }
+ el('focusName').textContent=numbered(s);
+ el('hint').textContent=s.hint;
+ el('coord').textContent=s[game]?'XYZ  '+s[game].join('  ·  '):'Pouze '+label[game==='go'?'cs2':'go'];
+ el('note').value=state(s).note||'';
+ el('note').setAttribute('aria-label','Poznámka k místu '+fullname(s));
+ drawMap();
+}
+function entry(s){
+ const a=state(s),other=!s.go?'Jen CS2':!s.cs2?'Jen CS:GO':'';
+ const name='<button class="name" data-num="'+s.num+'"><span class="no">'+id(s.num)+'</span><span class="nm">'+esc(s.name)+(other?'<i>'+other+'</i>':'')+'<i class="memo" id="memo'+s.num+'">'+(a.note?'✎':'')+'</i>'+(s.part?'<small>'+esc(s.part)+'</small>':'')+(mode==='section'?'':'<small>'+esc(s.hint)+'</small>'+(a.note?'<small>✎ '+esc(a.note)+'</small>':''))+'</span></button>';
+ const checks=games.map(v=>s[v]?'<label class="check"><input type="checkbox" data-v="'+v+'" data-num="'+s.num+'" aria-label="'+esc(fullname(s))+' v '+label[v]+'" '+(a[v]?'checked':'')+'></label>':'<span class="check">—</span>').join('');
+ return '<div class="row '+(done(s)?'complete':'')+'" data-row="'+s.num+'">'+name+checks+'</div>';
+}
+const norm=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function show(){
+ const q=norm(el('search').value.trim());
+ el('contents').classList.toggle('all',mode!=='section');
+ el('all').setAttribute('aria-pressed',String(mode==='all'&&!q));
+ el('todo').setAttribute('aria-pressed',String(mode==='todo'));
+ el('prev').disabled=group===0;
+ el('next').textContent=group===7?'Celý seznam':'Další okruh →';
+ let html='';
+ groups.forEach((g,i)=>{
+  el('g'+i).setAttribute('aria-pressed',String(mode==='section'&&group===i));
+  if(mode==='section'&&i!==group)return;
+  const rows=stops.filter(s=>s.group===i&&(mode!=='todo'||!done(s))&&(!q||norm([numbered(s),s.hint,state(s).note||'',g[0]].join(' ')).includes(q)));
+  if(!rows.length)return;
+  html+='<h2>'+esc(g[1])+'</h2>'+(mode==='section'?'<p>'+esc(g[2])+'</p>':'')+'<div class="head"><span>Místo</span><span>CS:GO</span><span>CS2</span></div>'+rows.map(entry).join('');
+ });
+ el('list').innerHTML=html||'<p>'+(q?'Nenašlo se žádné místo.':'Hotovo. Obě verze máš projité.')+'</p>';
+ if(mode==='section')detail();
+ progress();
+}
+el('groups').innerHTML=groups.map((g,i)=>'<button data-group="'+i+'" id="g'+i+'"><b>'+id(i+1)+'</b>'+esc(g[0])+'</button>').join('');
+el('groups').onclick=e=>{const b=e.target.closest('button');if(b)changeGroup(+b.dataset.group)};
+el('list').onclick=e=>{const b=e.target.closest('button.name');if(b)choose(+b.dataset.num)};
+el('list').onchange=e=>{
+ const b=e.target,s=stops[b.dataset.num-1];
+ if(!s)return;
+ state(s)[b.dataset.v]=b.checked;
+ save();
+ if(mode==='section'){b.closest('.row').classList.toggle('complete',done(s));choose(s.num);progress()}
+ else show();
+};
+el('note').oninput=e=>{state(chosen()).note=e.target.value;el('memo'+selected).textContent=e.target.value?'✎':'';save()};
+for(const v of games)el(v).onclick=()=>{game=v;detail()};
+el('map').onclick=e=>{const b=e.target.closest('[data-marker]');if(b)choose(+b.dataset.marker)};
+el('map').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
+el('search').oninput=e=>{mode=e.target.value?'all':'section';show()};
+el('prev').onclick=()=>changeGroup(group-1);
+el('next').onclick=()=>group===7?el('all').click():changeGroup(group+1);
+for(const k of ['all','todo'])el(k).onclick=()=>{mode=mode===k&&!el('search').value?'section':k;el('search').value='';show()};
+function printable(){
+ let html='<h1>BLAHHH · Místnosti v CS:GO a CS2</h1>',text='BLAHHH · Místnosti v CS:GO a CS2\n';
+ groups.forEach((g,k)=>{
+  html+='<h2>'+esc(g[1])+'</h2>';text+='\n'+g[1]+'\n';
+  for(const s of stops.filter(s=>s.group===k)){
+   const a=state(s),marks=games.map(v=>label[v]+' '+(!s[v]?'—':a[v]?'[x]':'[ ]')).join('   ');
+   html+='<section><b>'+marks+'</b>'+esc(numbered(s))+'<p>'+esc(s.hint)+'</p>'+(a.note?'<p>✎ '+esc(a.note)+'</p>':'')+'</section>';
+   text+=numbered(s)+'   '+marks+'\n  '+s.hint+'\n'+(a.note?'  ✎ '+a.note+'\n':'');
+  }
+ });
+ el('print').innerHTML=html;return text;
+}
+window.addEventListener('beforeprint',printable);
+el('paper').onclick=()=>{printable();window.print()};
+el('save').onclick=()=>{
+ const link=document.createElement('a');link.download='blahhh-kontrola.txt';
+ link.href=URL.createObjectURL(new Blob(['\ufeff',printable()],{type:'text/plain;charset=utf-8'}));
+ document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
+};
+window.addEventListener('resize',()=>{if(mode==='section')drawMap()});
+status();show();
+
+
+</script>
+</body>
+</html>

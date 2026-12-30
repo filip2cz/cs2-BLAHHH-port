@@ -52,7 +52,7 @@ decals/italy_painting1                   blahhh_paint_aandj blahhh_al_hooah
 ~uhh2                                    blahhh_uhhh_hi2 blahhh_uhh2
 de_piranesi/woodfloor02                  blahhh_woodfloor1 italy_wood_floor_blend_1_01
 ~yellowgrid                              blahhh_yellowgrid1
-~white                                   white_1
+~white                                   white_1 primary_white
 ~or_light                                generic_light_on officelight_emitter_001_white
 ~trees1                                  hr_aztec_blend_wall3_grass1
 ~door1                                   break_wooden_door_01
@@ -61,7 +61,7 @@ liquids/inferno_water                    anubis_water_coast water_train_chemical
 plaster/offwllb                          baggage_plaster_wall_smooth_01
 metal/metaltruss009a                     metal_trim_painted_blend_01 metal_rebar_1
 de_cbble/woodbeam01                      bare_wood_trim_blend_1
-cs_italy/black                           black black_grid_8 primary_white
+cs_italy/black                           black black_grid_8
 building_template/building_template029j   building_stone_trim_1
 carpet/carpet03                          carpet03
 tile/subway_tilewall_01c                 ceramic_subway_tile_1

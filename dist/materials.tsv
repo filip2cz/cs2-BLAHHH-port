@@ -245,7 +245,8 @@ materials/decals/tides_redcarpet.vmat	nippertextures/blah/nmb_coral	materials/bl
 materials/dev/black_grid_8.vmat	cs_italy/black	materials/blahhh_go/cs_italy/black.vmat	60
 materials/dev/dev_measuregeneric01.vmat	de_chateau/woodm	materials/blahhh_go/de_chateau/woodm.vmat	4
 materials/dev/dev_measuregeneric01b.vmat	de_chateau/woodm	materials/blahhh_go/de_chateau/woodm.vmat	8
-materials/dev/primary_white.vmat	cs_italy/black	materials/blahhh_go/cs_italy/black.vmat	278
+materials/dev/primary_white.vmat	cs_italy/ironmetal01	materials/blahhh_go/cs_italy/ironmetal01.vmat	6
+materials/dev/primary_white.vmat	nippertextures/blah/nmb_white	materials/blahhh_go/nippertextures/blah/nmb_white.vmat	272
 materials/dev/reflectivity_30.vmat	cs_italy/ironmetal01	materials/blahhh_go/cs_italy/ironmetal01.vmat	190
 materials/effects/smoke/lightshaft_001.vmat	glass/offlightcover	materials/blahhh_go/glass/offlightcover.vmat	48
 materials/liquids/water_train_chemical_spill.vmat	liquids/inferno_water	materials/blahhh_go/liquids/inferno_water.vmat	10

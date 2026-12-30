@@ -15,6 +15,8 @@ Pokud už v cílové složce soubory těchto jmen máš, před instalací je zá
 
 ## Co se změnilo
 
+Start CT je v remaku posunutý. Při [přiřazování textur](tools/assign.py) se proto poloha chodby přepočítá do souřadnic CS:GO. Boční stěny, strop a podlaha mají původní bílou texturu `nmb_white` ve stejném měřítku jako v CS:GO. Na obou koncích chodby je kovový materiál `ironmetal01`.
+
 Křik při průchodu dveřmi je slyšet jen v jejich okolí. [Úprava zvuků](tools/Map/DoorSounds.cs) zachovává polohu každého ze tří zdrojů a používá dosah nastavený v remaku. Hlasitost klesá až na nulu ve vzdálenosti 400 herních jednotek u prvních dveří a 350 u dalších dvou. Samostatný zvuk po výbuchu bomby zůstává stejný jako v originálu.
 
 Pro každou plochu porovnává nástroj polohu, orientaci a hranice s geometrií CS:GO. Kde se povrchy shodují, přebírá také původní souřadnice textur. Pokud jeden materiál remaku nahrazuje více původních povrchů, rozdělí jejich vykreslování podle trojúhelníků. Při zápisu se kontroluje zachování geometrie, indexů i souřadnic osvětlení.

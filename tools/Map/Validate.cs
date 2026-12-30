@@ -9,6 +9,8 @@ static class Validate
     {
         DoorSounds.Check(pak);
         const string prefix = "materials/blahhh_go/";
+        const string ctModel = "maps/blahhh/worldnodes/n0_lr0_agg_merge_primary_white_0.vmdl_c";
+        int ctWhite = 0, ctMetal = 0;
         var materials = new HashSet<string>();
         var needed = new HashSet<string>();
         int shaders = 0, draws = 0, tris = 0;
@@ -42,6 +44,13 @@ static class Validate
                             {
                                 var mat = Mesh.GetMaterialName(dc);
                                 if (mat == null) continue;
+                                if (name == ctModel)
+                                {
+                                    int count = dc["m_nIndexCount"].ToInt32() / 3;
+                                    if (mat == prefix + "nippertextures/blah/nmb_white.vmat") ctWhite += count;
+                                    else if (mat == prefix + "cs_italy/ironmetal01.vmat") ctMetal += count;
+                                    else throw new InvalidDataException($"Unexpected CT spawn material {mat}");
+                                }
                                 if (mat.StartsWith("materials/blahhh_") && !mat.StartsWith(prefix))
                                     throw new InvalidDataException($"Unresolved remake material {mat} in {name}");
                                 if (!mat.StartsWith(prefix)) continue;
@@ -82,6 +91,9 @@ static class Validate
                 }
             }
         if (!needed.IsSubsetOf(materials)) throw new InvalidDataException("Missing materials");
+        // Counts include the zero-area separators in the original index buffer.
+        if (ctWhite != 272 || ctMetal != 6)
+            throw new InvalidDataException($"Incomplete CT spawn: {ctWhite} white, {ctMetal} metal");
         Console.WriteLine($"Validated {shaders} materials, {draws} groups, {tris} retextured triangles");
     }
 }
